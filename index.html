@@ -25,6 +25,10 @@ button{font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.05}
 .steps{display:flex;gap:4px;flex-wrap:wrap}
+.rst{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+.rst:hover{background:var(--soft)}
+.rst.sure{background:#d9483b;border-color:#d9483b;color:#fff}
+.rst:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 .steps button{border:0;background:var(--soft);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:36px;white-space:nowrap}
 .steps button[aria-current=step]{background:var(--ink);color:var(--panel);font-weight:700}
 .steps button:disabled{opacity:.45;cursor:default}
@@ -187,6 +191,7 @@ main{display:flex;flex-direction:column}
   <h1>בונים נוף</h1>
   <nav class="steps" id="steps" aria-label="שלבי המיזם"></nav>
   <div class="stats" id="stats"></div>
+  <button class="rst" id="rst" title="מחיקת המשחק השמור והתחלה מחדש">↺ איפוס</button>
 </header>
 <main>
   <aside class="panel" id="panel"><h2>טוען…</h2></aside>
@@ -1139,6 +1144,13 @@ const okSave=d=>d&&d.g&&d.g.length===N&&d.v===3;
 function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LSK)||'null');return okSave(d)?d:null}catch(_){return null}}
 let lsLast='';
 function lsSave(){if(!S)return;try{const j=JSON.stringify(S);if(j!==lsLast){lsLast=j;localStorage.setItem(LSK,JSON.stringify({...S,sv:Date.now()}))}}catch(_){}}
+let rstT=0;
+$('rst').addEventListener('click',e=>{const b=e.currentTarget;
+ if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='למחוק את המשחק? לחצו שוב';clearTimeout(rstT);rstT=setTimeout(()=>{b.classList.remove('sure');b.textContent='↺ איפוס'},4000);return}
+ clearTimeout(rstT);b.classList.remove('sure');b.textContent='↺ איפוס';
+ try{localStorage.removeItem(LSK)}catch(_){}lsLast='';
+ $('modal').classList.remove('show');$('info').classList.remove('show');
+ S=fresh(S.tpl||'wadi');undo=[];ctxBuild();rebuildAll();ui();lsSave();toast('המשחק השמור נמחק. מתחילים מחדש')});
 function start(data){
  const hd=okSave(data)?data:null,ld=lsLoad();
  S=hd&&ld?((ld.sv||0)>(hd.sv||0)?ld:hd):(hd||ld||fresh('wadi'));
