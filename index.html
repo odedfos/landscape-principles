@@ -99,9 +99,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .view{position:absolute;bottom:12px;inset-inline-end:12px;display:flex;gap:6px;z-index:2}
 .vb{min-width:44px;height:44px;border-radius:12px;border:0;background:rgb(255 255 255/.92);color:#18242b;font-size:18px;font-weight:700;cursor:pointer;padding:0 10px}
 .vb.on{background:#18242b;color:#fff}
-#clock{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgb(255 255 255/.92);color:#18242b;border-radius:14px;padding:5px 6px 5px 12px;z-index:3;white-space:nowrap}
-#clock b{font-size:17px;padding-inline:6px 4px;font-variant-numeric:tabular-nums}
-#clock .vb{min-width:40px;height:40px;font-size:15px}
+#clock{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:7px;background:rgb(255 255 255/.94);color:#18242b;border-radius:16px;padding:6px 7px 6px 14px;box-shadow:0 4px 14px rgb(0 0 0/.12);z-index:3;white-space:nowrap}
+#clock b{font-size:19px;padding-inline:6px 4px;font-variant-numeric:tabular-nums}
+#clock .vb{min-width:50px;height:50px;font-size:19px;background:#eef1ec}
+#clock .vb.st{font-size:15px;padding:0 13px}
+#clock .vb.on{background:#18242b;color:#fff}
+#clock .sep{width:1px;height:30px;background:#cfd6cf;margin-inline:2px}
+.yrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.yrow .btn.go{flex:0 1 auto}
+#clock>*{flex-shrink:0}
+@media(max-width:760px){#clock{gap:5px;padding:6px;max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;white-space:normal}#clock b{flex-basis:100%;text-align:center}#clock .sep{display:none}#clock .vb{min-width:44px;height:44px;font-size:17px}#clock .vb.st{font-size:13px;padding:0 9px}#clock b{font-size:16px}}
 #tt{position:absolute;pointer-events:none;background:#18242b;color:#fff;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:10px;max-width:250px;display:none;z-index:6}
 #tt b{display:block;font-size:14px}
 #toast{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);background:#18242b;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center;z-index:7}
@@ -326,7 +333,7 @@ function fresh(tpl){
  const g=[];for(let i=0;i<N;i++)g.push({t:'grass',i:null,o:null,tr:0,fl:0});
  const at=(x,z)=>g[z*W+x],T=TPL.find(t=>t.id===tpl)||TPL[0];
  T.gen(at).forEach(([x,z])=>{const c=at(x,z);if(['grass','fert'].includes(c.t))c.tr=1});
- return {v:3,tpl:T.id,phase:1,max:1,tool:'path',cat:'infra',tab:'build',hires:{},vision:[],mats:{},her:'keep',ev:{},ops:{},exc:{},g,cash:B0,t:0,mDone:-1,speed:1,sat:50,gTot:0,gm:1,stag:0,best:null,vis:0,issues:{},done:{},log:[],flags:{},acc:{grant:0,inc:0,water:0,maint:0,ops:0,repair:0,exc:0},drought:false,over:false};
+ return {v:3,tpl:T.id,phase:1,max:1,tool:'path',cat:'infra',tab:'build',hires:{},vision:[],mats:{},her:'keep',ev:{},ops:{},exc:{},g,cash:B0,t:0,mDone:-1,speed:1,rate:1,stopAt:null,stepN:null,sat:50,gTot:0,gm:1,stag:0,best:null,vis:0,issues:{},done:{},log:[],flags:{},acc:{grant:0,inc:0,water:0,maint:0,ops:0,repair:0,exc:0},drought:false,over:false};
 }
 let S;
 function damaged(){const d=new Set();if(S.ev.fence===0){let k=0;for(let i=0;i<N&&k<2;i++)if(S.g[i].tr===1){d.add(i);k++}}return d}
@@ -856,11 +863,17 @@ function ui(full=true){
  $('meters').innerHTML=(live?`<div class="meter"><b>שביעות רצון</b><div class="bar"><i style="width:${S.sat}%;background:${S.sat<40?'#d9483b':'#2e9b5f'}"></i></div></div>`:'')+
   `<div class="meter"><b>ציון קיימות</b><div class="bar mk"><i style="width:${Math.min(100,ev.tot.pct/(10/6)*100)}%;background:#18242b"></i></div></div>`+ev.sub.map((s,k)=>`<div class="meter"><span>${mn[k]}</span><div class="bar mk"><i style="width:${Math.min(100,s.pct/(10/6)*100)}%"></i></div></div>`).join('')+`<span class="mlink">לפירוט העקרונות ←</span>`;
  const ck=$('clock');ck.style.display=S.phase===4?'flex':'none';
- if(S.phase===4){const mo=Math.floor(Math.max(0,S.t))%12,y=Math.floor(S.t/12)+1;ck.innerHTML=`<b>שנה ${Math.min(10,y)} · ${MONTHS[mo]}</b>`+[[0,'⏸','השהיה'],[1,'▶','מהירות רגילה'],[4,'⏩','מהיר']].map(([v,t,l])=>`<button class="vb ${S.speed===v?'on':''}" data-sp="${v}" aria-label="${l}">${t}</button>`).join('')}
+ if(S.phase===4){const mo=Math.floor(Math.max(0,S.t))%12,y=Math.floor(S.t/12)+1;ck.innerHTML=`<b>שנה ${Math.min(10,y)} · ${MONTHS[mo]}</b><button class="vb ${S.speed?'':'on'}" data-sp="0" aria-label="השהיה" title="השהיה">⏸</button>`+STEPS.map(([n,t])=>`<button class="vb st ${S.speed&&S.stepN===n?'on':''}" data-st="${n}" title="הפעל ${t}">▶ ${t}</button>`).join('')+`<span class="sep"></span><button class="vb ${S.rate===4?'on':''}" data-rate="1" aria-label="מהירות כפולה" aria-pressed="${S.rate===4}" title="מהירות ×4">⏩</button>`}
  syncPeds(m);
  if(full){const h=renderPanel(ev);if(h!==lastPanel){lastPanel=h;panel.innerHTML=h}}
 }
-$('clock').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){S.speed=+b.dataset.sp;ui(false)}});
+const STEPS=[[1,'חודש'],[3,'3 חודשים'],[6,'6 חודשים'],[0,'עד סוף השנה']];
+function stepTo(n){const fl=Math.floor(Math.max(0,S.t)),toY=fl+(11-fl%12||12);S.stopAt=Math.min(119,n?fl+n:toY);S.stepN=n;S.speed=S.rate||1;ui(false)}
+function halt(){S.speed=0;S.stopAt=null;S.stepN=null}
+$('clock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sp!==undefined){halt();ui(false)}
+ else if(b.dataset.st!==undefined)stepTo(+b.dataset.st);
+ else if(b.dataset.rate){S.rate=S.rate===4?1:4;if(S.speed)S.speed=S.rate;ui(false)}});
 $('meters').addEventListener('click',()=>openReport());
 const card=(a,v,on,n,c,d,dis,unit)=>`<button class="card ${on?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${!!on}" ${dis?'disabled':''}><b>${n}</b>${d?`<small>${d}</small>`:''}<span class="cost">${c?fmt(c)+' אלף ₪'+(unit||''):'ללא עלות'}</span></button>`;
 function checks(ev){const m=ev.m,T=TP();let h='';
@@ -943,7 +956,7 @@ function act(a,v){
  else if(a==='repair'){const rc=repairCost();if(!pay(rc))return;S.acc.repair=(S.acc.repair||0)+rc;S.g.forEach((c,i)=>{if(c.dm){c.dm=0;buildCell(i)}});logE('המתקנים תוקנו');buildDucks()}
  else if(a==='undo'){const p=undo.pop();if(p){S=JSON.parse(p);rebuildAll()}}
  else if(a==='next'){S.phase++;S.max=Math.max(S.max,S.phase);rebuildAll()}
- else if(a==='open'){S.phase=4;S.max=4;S.t=0;S.mDone=-1;S.speed=1;S.tab='build';S.tool='look';undo=[];logE('הפארק נפתח לקהל');snapYear();banner('הפארק נפתח!','מענק העירייה נקבע לפי ציון הקיימות, והעירייה מצפה לשיפור משנה לשנה. הקשיבו לתושבים והמשיכו לבנות.','good');rebuildAll()}
+ else if(a==='open'){S.phase=4;S.max=4;S.t=0;S.mDone=-1;S.rate=S.rate||1;S.stopAt=11;S.stepN=0;S.speed=S.rate;S.tab='build';S.tool='look';undo=[];logE('הפארק נפתח לקהל');snapYear();banner('הפארק נפתח!','מענק העירייה נקבע לפי ציון הקיימות, והעירייה מצפה לשיפור משנה לשנה. הקשיבו לתושבים והמשיכו לבנות.','good');rebuildAll()}
  else if(a==='go'){const p=+v;if(p===5){openReport();return}if(S.phase>=4)return;S.phase=p;rebuildAll()}
  else if(a==='report'){openReport();return}
  else if(a==='sample'){sample();rebuildAll()}
@@ -1029,14 +1042,14 @@ function monthTick(mi){
   S.last={y:y+1,...A,back};S.acc={grant:0,inc:0,water:0,maint:0,ops:0,repair:0,exc:0};
   logE(`סוף שנה: מענק ${fmt(A.grant)} אלף ₪${back?`, הוחזרו ${fmt(back)}`:''}${S.gm<1?`, מקדם מענק ×${S.gm.toFixed(1)}`:''}`);
   const Y={y:y+1,A,back,gm0,worn,ev,ys:S.ys,cashNow:S.cash};snapYear(ev);
-  if(mi<119){S.spd=S.speed||1;S.speed=0;S.yPause=true;ui(false);setTimeout(()=>openYear(Y),250)}}
- if(mi>=119){S.over=true;S.phase=5;S.max=5;S.speed=0;logE('עשר שנים');stage.className='stage';ui();setTimeout(openReport,500);return}
+  if(mi<119){halt();S.yPause=true;ui(false);setTimeout(()=>openYear(Y),250)}}
+ if(mi>=119){S.over=true;S.phase=5;S.max=5;halt();logE('עשר שנים');stage.className='stage';ui();setTimeout(openReport,500);return}
  ui(S.tab!=='build');
 }
 
 // ---------- year summary ----------
 function snapYear(ev){ev=ev||evaluate();S.ys={lv:Object.fromEntries(ev.rows.map(r=>[r.id,r.l])),pct:ev.tot.pct,sat:S.sat,cash:S.cash,cnt:{...ev.m.cnt},log:S.log.length,q:[]}}
-function resume(){if(S.yPause){S.yPause=false;S.speed=S.spd||1;ui(false)}}
+function resume(){if(S.yPause){S.yPause=false;ui(false)}}
 function openYear(Y){const ev=Y.ev,p=ev.tot.pct,ys=Y.ys||{lv:{},pct:p,sat:S.sat,cash:Y.cashNow,cnt:ev.m.cnt,log:0,q:[]},A=Y.A;
  const sg=v=>Math.round(v)>0?'+'+fmt(v):Math.round(v)<0?'−'+fmt(-v):'0';
  const other=ys.cash+A.grant+A.inc-A.water-A.maint-A.ops-Y.back-Y.cashNow,build=Math.max(0,other-(A.repair||0)-(A.exc||0));
@@ -1064,7 +1077,7 @@ function openYear(Y){const ev=Y.ev,p=ev.tot.pct,ys=Y.ys||{lv:{},pct:p,sat:S.sat,
  </div>
  <h3>מה כדאי לשפר בשנה הבאה</h3><ul class="story">${openNow.slice(0,2).map(x=>`<li><b>${x.k==='req'?'בקשה':'תלונה'}: ${x.t}</b><br>${x.sol[0]}</li>`).join('')}${tips.map(r=>`<li><button class="lnk" data-p="${r.id}"><b>${r.id} ${r.n}</b></button> <span class="tag">${LVN[r.l]} ← ${LVN[r.l+1]}: עוד ${gain(r)} נק'</span><br>${r.h}</li>`).join('')}</ul>
  ${down.length?`<p class="tag" style="color:var(--bad)">ירדו השנה: ${down.map(r=>`${r.id} ${r.n}`).join(' · ')}</p>`:''}
- <div class="row"><button class="btn go" data-r="cont">המשך לשנה ${Y.y+1} ▶</button><button class="btn" data-r="full">דו"ח ציון מלא</button></div>`;
+ <p style="margin:14px 0 8px;color:#5b6b64;font-size:14px">הזמן עצור. אפשר לסגור, לבנות ולשנות, ולהפעיל את השעון כשמוכנים:</p><div class="yrow">${STEPS.map(([n,t])=>`<button class="btn go" data-r="st" data-n="${n}">▶ ${n?t:`עד סוף שנה ${Y.y+1}`}</button>`).join('')}<button class="btn" data-r="close">סגור (הזמן עצור)</button><button class="btn" data-r="full">דו"ח ציון מלא</button></div>`;
  $('modal').classList.add('show');$('sheet').scrollTop=0}
 
 // ---------- report & principle info ----------
@@ -1097,6 +1110,7 @@ $('info').addEventListener('click',e=>{if(e.target.id==='info'||e.target.closest
 $('sheet').addEventListener('click',async e=>{const pb=e.target.closest('[data-p]');if(pb){openInfo(pb.dataset.p);return}
  const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;
  if(r==='close'||r==='cont'){$('modal').classList.remove('show');resume()}
+ if(r==='st'){$('modal').classList.remove('show');resume();stepTo(+b.dataset.n)}
  if(r==='full'){openReport();return}
  if(r==='new'){if(b.dataset.sure||(!S.over&&S.phase<4)){$('modal').classList.remove('show');S=fresh(S.tpl);undo=[];ctxBuild();rebuildAll();ui()}else{b.dataset.sure=1;b.textContent='בטוח? לחצו שוב'}}
  if(r==='copy'){const ev=evaluate();const txt=`בונים נוף · ${TP().n} – ציון קיימות ${pct(ev.tot.pct)} (${LVN[lvlOf(ev.tot.pct)]})\nשביעות רצון ${Math.round(S.sat)} · מענקי קיימות ${fmt(S.gTot)} אלף ₪\n`+ev.ch.map((s,k)=>`${k+1}. ${CH[k]}: ${pct(s.pct)}`).join('\n')+'\n\n'+ev.rows.map(r=>`${r.id} ${r.n}: ${r.l===null?'לא רלוונטי':LVN[r.l]}`).join('\n');
@@ -1108,7 +1122,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').classL
 let lastT=performance.now();
 function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  ang+=(angT-ang)*Math.min(1,dt*8);placeCam();
- if(S.phase===4&&S.speed&&!$('modal').classList.contains('show')){S.t+=dt*S.speed/1.4;const mi=Math.floor(S.t);if(mi>S.mDone){S.mDone=mi;monthTick(mi)}}
+ if(S.phase===4&&S.speed&&!$('modal').classList.contains('show')){S.t+=dt*S.speed/1.4;if(S.stopAt!=null&&S.t>=S.stopAt){S.t=S.stopAt;halt();ui(false)}const mi=Math.floor(S.t);if(mi>S.mDone){S.mDone=mi;monthTick(mi)}}
  if(flooding){if(!floodG.children.length)S.g.forEach((c,i)=>{if(c.fl||['canal','stream'].includes(c.t)){const me=new THREE.Mesh(GB,fMat);me.scale.set(1,.02,1);me.position.set(wx(i%W),.05,wz((i/W)|0));floodG.add(me)}});floodG.children.forEach(me=>me.position.y=.04+Math.sin(now/400)*.03)}else while(floodG.children.length)floodG.remove(floodG.children[0]);
  fx.children.slice().forEach(f=>{f.scale.y=1.2+Math.sin(now/80+f.userData.i)*.5;if(!fires.some(q=>q.i===f.userData.i&&now<q.until))fx.remove(f)});
  const yr=S.phase>=4?S.t/12:0;
@@ -1120,9 +1134,16 @@ function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
  peds.slice().forEach(p=>stepPed(p,dt));drawBubs(now);
  R.render(scene,cam);requestAnimationFrame(frame)}
 
+const LSK='boneem-nof-save';
+const okSave=d=>d&&d.g&&d.g.length===N&&d.v===3;
+function lsLoad(){try{const d=JSON.parse(localStorage.getItem(LSK)||'null');return okSave(d)?d:null}catch(_){return null}}
+let lsLast='';
+function lsSave(){if(!S)return;try{const j=JSON.stringify(S);if(j!==lsLast){lsLast=j;localStorage.setItem(LSK,JSON.stringify({...S,sv:Date.now()}))}}catch(_){}}
 function start(data){
- S=data&&data.g&&data.g.length===N&&data.v===3?data:fresh('wadi');
- window.claude?.hot?.snapshot?.(()=>S);
+ const hd=okSave(data)?data:null,ld=lsLoad();
+ S=hd&&ld?((ld.sv||0)>(hd.sv||0)?ld:hd):(hd||ld||fresh('wadi'));
+ window.claude?.hot?.snapshot?.(()=>{S.sv=Date.now();return S});
+ setInterval(lsSave,3000);addEventListener('pagehide',lsSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)lsSave()});
  $('load').remove();resize();ctxBuild();rebuildAll();ui();requestAnimationFrame(frame);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
