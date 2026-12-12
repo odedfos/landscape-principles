@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>בונים נוף</title>
+<meta name="claude:search" content="משחק תכנון פארק בתלת-ממד בסגנון סים-סיטי, בעברית. בוחרים אתר מבין שלושה, מגייסים צוות, מציירים שבילים, עצים, צמחייה, מים ומתקנים, ומחליטים בזמן הבנייה. אחר כך הפארק חי עשר שנים: תושבים מבקשים ומתלוננים, מענק העירייה נקבע לפי ציון הקיימות, ברווזים מגיעים לבריכות. בסוף מתקבל ציון קיימות לפי כלי מדידה לאדריכלות נוף מקיימת.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a sunny city-builder toy, playful, but the scoring is serious
+   IDEA a municipal park plot on a model-maker's table that comes alive for ten years, scored like the SLIL report
+   PICTURE the 3D isometric site itself, with residents walking, talking and reacting
+   COLOUR Mediterranean sky blue, dry-grass olive, water blue #1f86c6, sun yellow #ffc23d accent
+   TYPE Rubik throughout (native Hebrew, rounded), heavy weights for titles
+   LAYOUT laptop: control panel on the right, site fills the rest; phone: site on top, panel below */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f1,#0f171b);--panel:light-dark(#ffffff,#162127);--ink:light-dark(#18242b,#e8eef0);--mute:light-dark(#5a686e,#9db0b8);--line:light-dark(#dfe5e2,#2a3a42);--soft:light-dark(#f3f6f5,#1c2a31);--sun:#ffc23d;--water:#1f86c6;--bad:#d9483b;--good:#2e9b5f;--sky1:light-dark(#86cbef,#1f3a57);--sky2:light-dark(#e4f4fb,#3c6688)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.05}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps button{border:0;background:var(--soft);border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:36px;white-space:nowrap}
+.steps button[aria-current=step]{background:var(--ink);color:var(--panel);font-weight:700}
+.steps button:disabled{opacity:.45;cursor:default}
+.stats{margin-inline-start:auto;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.stat b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute);margin-inline-start:5px}
+.stat.neg b{color:var(--bad)}
+main{display:grid;grid-template-columns:380px minmax(0,1fr);min-height:0}
+.panel{overflow:auto;padding:16px 16px 0;background:var(--panel);border-inline-end:1px solid var(--line)}
+.panel h2{font-size:22px;margin:0 0 6px;line-height:1.15;letter-spacing:-.01em}
+.panel h3{font-size:16px;margin:16px 0 8px}
+.panel p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.stage{position:relative;background:linear-gradient(var(--sky1),var(--sky2) 70%);overflow:hidden;min-height:0;transition:background .8s}
+.stage.summer{background:linear-gradient(#9fd0e8,#fbeccc 70%)}
+.stage.winter{background:linear-gradient(#9fb3c2,#e1e9ee 70%)}
+.stage.heat{background:linear-gradient(#f3b06a,#fde7c2 70%)}
+.stage.storm{background:linear-gradient(#5d7486,#b9c8d2 70%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#18242b}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{display:grid;gap:2px;text-align:start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;min-height:44px;position:relative;align-content:start}
+.card:hover{border-color:color-mix(in srgb,var(--water) 50%,var(--line))}
+.card.on{border-color:var(--water);background:color-mix(in srgb,var(--water) 11%,var(--panel))}
+.card.on::after{content:"✓";position:absolute;inset-inline-end:10px;top:8px;color:var(--water);font-weight:800}
+.card:disabled{opacity:.5;cursor:not-allowed}
+.card b{font-size:15px;padding-inline-end:16px}
+.card small{font-size:13px;color:var(--mute);line-height:1.35}
+.tpl{grid-template-columns:minmax(0,1fr)}
+.tpl .card b{font-size:17px}
+.cost{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;min-height:36px}
+.chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.tool{display:grid;justify-items:center;gap:2px;padding:8px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-size:13px;line-height:1.2;text-align:center;min-height:64px}
+.tool i{width:22px;height:22px;border-radius:7px;display:block;box-shadow:inset 0 -4px 0 rgb(0 0 0/.18),0 0 0 1px rgb(0 0 0/.08)}
+.tool.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.tool:disabled{opacity:.38;cursor:not-allowed}
+.tooltop{display:flex;gap:6px;margin-bottom:8px}
+.tooltop .tool{grid-template-columns:auto auto;align-items:center;min-height:44px;padding:6px 12px;flex:1}
+.tip{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px;color:var(--ink)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
+.checks li::before{content:"○";display:inline-block;width:1.4em;color:var(--mute)}
+.checks li.ok::before{content:"✓";color:var(--good);font-weight:800}
+.next{position:sticky;bottom:0;margin:16px -16px 0;padding:14px 16px;background:linear-gradient(transparent,var(--panel) 35%);display:flex;gap:8px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;min-height:46px;background:var(--soft)}
+.btn.go{background:var(--sun);color:#1b1b12;flex:1}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.card:focus-visible,.tool:focus-visible,.chip:focus-visible,.steps button:focus-visible,.vb:focus-visible,.tab:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.ev{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--soft)}
+.ev h3{margin:2px 0 4px;font-size:20px}
+.ev .opts{display:grid;gap:8px;margin-top:10px}
+.ev .opts .card{background:var(--panel)}
+.tag{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:4px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:none;padding:10px 12px;cursor:pointer;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.tab em{font-style:normal;background:var(--bad);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-inline-start:4px}
+.iss{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.iss>li{border-radius:12px;padding:9px 12px;background:var(--soft);font-size:14px;border-inline-start:4px solid var(--mute)}
+.iss>li.bad{border-color:var(--bad)}
+.iss>li.req{border-color:var(--sun)}
+.iss>li>b{display:block;font-size:15px}
+.iss>li small{color:var(--mute)}
+.log{list-style:none;padding:0;margin:0;font-size:14px;display:grid;gap:4px;color:var(--mute)}
+.log b{color:var(--ink);font-weight:500}
+.meters{position:absolute;top:12px;inset-inline-end:12px;background:rgb(255 255 255/.88);color:#18242b;border-radius:14px;padding:10px 12px;display:grid;gap:5px;width:220px;font-size:13px;backdrop-filter:blur(4px);z-index:2}
+.meter{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px}
+.bar{height:8px;border-radius:9px;background:#dfe6e3;position:relative;overflow:hidden}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:9px;background:var(--water);transition:width .3s}
+.bar.mk::after{content:"";position:absolute;inset-block:0;inset-inline-start:60%;width:2px;background:#18242b;opacity:.5}
+.view{position:absolute;bottom:12px;inset-inline-end:12px;display:flex;gap:6px;z-index:2}
+.vb{min-width:44px;height:44px;border-radius:12px;border:0;background:rgb(255 255 255/.92);color:#18242b;font-size:18px;font-weight:700;cursor:pointer;padding:0 10px}
+.vb.on{background:#18242b;color:#fff}
+#clock{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgb(255 255 255/.92);color:#18242b;border-radius:14px;padding:5px 6px 5px 12px;z-index:3;white-space:nowrap}
+#clock b{font-size:17px;padding-inline:6px 4px;font-variant-numeric:tabular-nums}
+#clock .vb{min-width:40px;height:40px;font-size:15px}
+#tt{position:absolute;pointer-events:none;background:#18242b;color:#fff;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:10px;max-width:250px;display:none;z-index:6}
+#tt b{display:block;font-size:14px}
+#toast{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);background:#18242b;color:#fff;padding:9px 14px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;text-align:center;z-index:7}
+#toast.show{opacity:1}
+#banner{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 270px));background:#fff;color:#18242b;border-radius:16px;padding:12px 16px;box-shadow:0 8px 30px rgb(0 0 0/.18);display:none;z-index:5;font-size:15px}
+#banner b{font-size:18px;display:block}
+#banner.good{border-top:5px solid var(--good)}#banner.bad{border-top:5px solid var(--bad)}
+#bubs{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.bub{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:#fff;color:#18242b;border-radius:12px;padding:5px 10px;font-size:13px;line-height:1.3;max-width:170px;width:max-content;box-shadow:0 3px 10px rgb(0 0 0/.18);transition:opacity .4s;border-top-color:#fff}
+.bub::after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:inherit}
+.bub.bad{background:#ffe3de;border-top-color:#ffe3de}.bub.good{background:#ddf3e3;border-top-color:#ddf3e3}.bub.req{background:#fff3cf;border-top-color:#fff3cf}
+.modal{position:fixed;inset:0;background:rgb(8 18 24/.55);display:none;place-items:center;padding:16px;z-index:20}
+.modal.show{display:grid}
+.sheet{background:var(--panel);width:min(920px,100%);max-height:100%;overflow:auto;border-radius:20px;padding:clamp(16px,3vw,28px)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center}
+.big{font-size:clamp(56px,9vw,88px);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin-top:16px}
+.tiles div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.tiles b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.tiles span{font-size:13px;color:var(--mute)}
+.lvl{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px;color:#13221a}
+.l0{background:#c9cfd2}.l1{background:#f6dc8a}.l2{background:#f3ac5b}.l3{background:#69c07f}.l4{background:#38a3b0}
+.chap{display:grid;grid-template-columns:11em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chap .num{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbar{height:14px;background:var(--soft);border-radius:8px;position:relative;overflow:hidden}
+.cbar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:8px}
+.cbar s{position:absolute;inset-block:0;width:1px;background:var(--mute);opacity:.7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:8px 0 0}
+.plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:6px}
+.pr{display:grid;grid-template-columns:3.3em minmax(0,1fr) auto;gap:6px;align-items:start;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.pr code{font:inherit;color:var(--mute);font-variant-numeric:tabular-nums}
+.pr em{grid-column:2/4;font-style:normal;font-size:13px;color:var(--mute)}
+.pr .lvl{font-size:12px;padding:2px 8px;white-space:nowrap}
+.sheet h3{margin:22px 0 4px;font-size:18px}
+.story{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.story li{background:var(--soft);border-radius:12px;padding:8px 12px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+#info{z-index:25}
+button.pr{border:0;border-bottom:1px dashed var(--line);background:none;text-align:start;cursor:pointer;width:100%;border-radius:0}
+button.pr:hover span:not(.lvl){text-decoration:underline}
+.ladder{margin:6px 0 0;padding-inline-start:22px;display:grid;gap:6px;font-size:14px}
+.ladder li{color:var(--mute)}.ladder li.on{color:var(--ink)}.ladder li.on b::after{content:" ✓";color:var(--good)}
+.iss .lbl{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:8px 0 2px}
+.sol{margin:0;padding-inline-start:18px;font-size:14px}
+.pchip{font-size:12px;min-height:30px;padding:3px 10px;text-align:start}
+.mlink{font-size:12px;color:var(--water);font-weight:700;text-align:end}
+.meters{cursor:pointer}
+.ygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.qs{display:flex;flex-wrap:wrap;gap:6px}
+.qt{background:var(--soft);border-radius:12px;padding:5px 10px;font-size:14px}
+.qt.good{background:color-mix(in srgb,var(--good) 16%,var(--panel))}.qt.bad{background:color-mix(in srgb,var(--bad) 16%,var(--panel))}.qt.req{background:color-mix(in srgb,var(--sun) 25%,var(--panel))}
+table.money{width:100%;border-collapse:collapse;font-size:14px}
+table.money td{padding:5px 0;border-bottom:1px solid var(--line)}
+table.money td.n{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline-start:10px}
+table.money .pos{color:var(--good)}table.money .neg{color:var(--bad)}table.money tr.tot td{border:0;font-weight:800}
+.lg{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.lg .num{text-align:end;font-weight:700}
+.lgw{font-size:12px;color:var(--mute);margin:2px 0 4px}
+.lnk{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;cursor:pointer;text-align:start}
+@media(max-width:700px){.ygrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+body{display:block;overflow:auto}
+main{display:flex;flex-direction:column}
+.stage{order:-1;height:62svh;min-height:380px}
+.panel{border:0;overflow:visible}
+.stats{margin-inline-start:0}
+.meters{width:180px;top:60px;inset-inline-end:8px;padding:8px 10px}
+.meter{grid-template-columns:6.2em minmax(0,1fr)}
+#banner{width:calc(100% - 24px);top:auto;bottom:66px}
+}
+@media(max-width:600px){h1{font-size:22px}.plist{grid-template-columns:minmax(0,1fr)}.chap{grid-template-columns:7.5em minmax(0,1fr) 4em;font-size:14px}.hero{grid-template-columns:minmax(0,1fr)}.meters{display:none}.bub{max-width:140px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>בונים נוף</h1>
+  <nav class="steps" id="steps" aria-label="שלבי המיזם"></nav>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <aside class="panel" id="panel"><h2>טוען…</h2></aside>
+  <section class="stage" id="stage">
+    <div id="load">טוען את המגרש בתלת-ממד…</div>
+    <canvas id="cv" aria-label="המגרש בתלת-ממד"></canvas>
+    <div id="bubs"></div>
+    <div class="meters" id="meters"></div>
+    <div id="clock"></div>
+    <div class="view">
+      <button class="vb" id="rl" aria-label="סיבוב שמאלה">↺</button>
+      <button class="vb" id="rr" aria-label="סיבוב ימינה">↻</button>
+      <button class="vb" id="zi" aria-label="התקרבות">+</button>
+      <button class="vb" id="zo" aria-label="התרחקות">−</button>
+    </div>
+    <div id="tt"></div><div id="toast"></div><div id="banner"></div>
+  </section>
+</main>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="modal" id="info" role="dialog" aria-label="הסבר על עיקרון"><div class="sheet" id="isheet" style="width:min(640px,100%)"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const W=20,H=14,N=W*H,B0=1100,PTS=[0,1,2,6,10];
+const LVN=['ללא הישג','משופר','שיפור ניכר','בר קיימא','מחדש'];
+const CH=['הכנות וטרום-תכנון','עיצוב ותכנון','ביצוע','תפעול ותחזוקה','מצוינות'];
+const DESC={"1.1.1": ["ניצול קרקע מופרת והימנעות מפיתוח על גבי שטחים פתוחים ערכיים (greenfields). העדפת פיתוח במרחב בנוי המצופף/צמוד דופן. פיתוח על קרקעות מזוהמות , (brownfield) או פיתוח המחדש שטחים מופרים (grayfields)", ["פיתוח על שטח מופר", "שימור שטחים פתוחים; טיפול בקרקעות מזוהמות", "פיתוח משמר קרקע; טיפול בקרקעות מזוהמות", "יצירת שטחים פתוחים ערכיים"]], "1.1.2": ["שימור קרקע עידית (הקרקע הפורייה ביותר) לדורות הבאים על ידי שימור קרקעות חקלאיות, קרקעות פוריות ושטחי חקלאות בעלי חשיבות לאומית ליצרנות חקלאית ולדימוי החקלאי של המרחב.", ["מיפוי המשאב", "הפרה מזערית", "שימור קרקעות חקלאיות", "השבת קרקעות חקלאיות"]], "1.1.3": ["זיהוי הנחלים וצירי הניקוז הראשיים בתחום המיזם ושיקומם כתשתית לניהול הנגר המקומי והאגני, קישוריות אקולוגית, אקוסיסטמה מימית, וכתשתית בעלת ערך נופי וחברתי.", ["מיפוי משאבים", "טיוב ערוצי הזרימה Reclamation", "שיקום ערוצי הזרימה Rehabilitation", "שיחזור ערוצי הזרימה Restoration"]], "1.1.4": ["שימור פשטי הצפה תוך חיזוק תפקידם במערך ניהול הנגר האגני, ובאקוסיסטמה המקומי והאזורי.", ["מיפוי משאבים", "טיוב פשטי הצפה Reclamation", "שיקום שטחי הצפה Rehabilitation", "שיחזור שטחי הצפה Restoration"]], "1.1.5": ["זיהוי שטחי הצפה בתחום המיזם תוך חיזוק תפקידם במערך האקוסיסטמה המקומי והאזורי", ["מיפוי משאבים", "טיוב שטחי הצפה Reclamation", "שיקום שטחי הצפה Rehabilitation", "שחזור שטחי הצפה Restoration"]], "1.1.6": ["פיתוח המתחשב בגורמי סיכון סביבתיים וחברתיים, קצרים וארוכי טווח ואירועי קיצון אקלימיים. מיפוי גורמי הסיכון והמפגעים הרלוונטיים למיזם והגדרת יעדים ושיטות להתמודדות, תוך שמירה על תפקוד המיזם. התייחסות לגורמי הסיכון שבפיתוח שטחים המועדים לסיכונים סביבתיים ולאירועי קיצון דוגמת שטחי הצפה, קו החוף, אזורי שריפות, אזורי גיאולוגיה רגישים. בולענים, אזורים עם סיכון לגלישות קרקע, מפולות קרקע וכדומה. התייחסות למגמות חברתיות/דמוגרפיות וסביבתיות וללחצים כרוניים המהווים סכנה מתמשכת לתפקוד המיזם.", ["עריכת סקר סיכונים והזדמנויות", "תוכניות פעולה והתמודדות", "מנגנון בקרה להבטחת חוסן", "חוליה בשרשרת"]], "1.1.7": ["יצירת חזון ופרוגרמה תכנונית ומרחבית המציבה ערכים ומטרות מוגדרים ומדידים- איכותניים וכמותניים עבור תחומי הקיימות (חברה, סביבה, כלכלה) כפי שמופיעים בכלי המדידה תוך מתן גמישות באופן השגת מטרות אלו. ככל שנדרש, טיוב וחידוד הפרוגרמה בהתאמה למצב בשלבי התכנון, היישום והתפעול השונים.", ["הצבת מטרות קיימות למיזם", "פיתוח שיטת מדידה", "מטרות ויעדים משותפים עם הקהילה ובעלי עניין", "שקיפות, שיתוף וחדשנות"]], "1.2.1": ["הגדרת חזון לפרויקט על בסיס ערכים ועקרונות מעולם הקיימות (סביבה, חברה וכלכלה) תוך הגדרת יעדים ומטרות להשגתם.", ["הנהגה מחויבות - אמירה ברורה", "תקציב להטמעה", "הטמעה", "שיתוף ושקיפות המחוייבות לעשייה לקיימות"]], "1.2.2": ["שילוב צוות יועצים רב-תחומי מתחילת תהליך התכנון להבטחת שיתוף פעולה, שיתוף מידע ושקיפות בגיבוש החזון לפרויקט, ולאורך תהליך התכנון והביצוע", ["שיתוף פעולה מוקדם", "עמידה ביעדים", "שיתוף פעולה מתמשך", "שת\"פ בשלבים מתקדמים"]], "1.3.1": ["מקסום הזדמנויות מפיתוח עתידי על בסיס סקר וחקר הסביבה הטבעית והבנויה, מיפוי השפעות וגיבוש המלצות להעצמת היבטי קיימות בפרויקט. נושאים אפשריים למדידה יכללו נוף תרבות וזהות מקומית, בתי גידול, צמחייה, בעלי-חיים, סיווג קרקעות, קישוריות אקולוגית, מים והידרולוגיה, תנועה, חברה וקהילה, ומפגעים סביבתיים.", ["מיפוי מצאי", "ניתוח ומדידה של ערכי הקיימות", "מסקנות להטמעה בתכנון", "העצמת שיתוף הידע עם הציבור"]], "1.3.2": ["זיהוי בעלי העניין המושפעים מהמיזם, שיתופם ועירובם בתהליך קבלת ההחלטות ובחינת חלופות התכנון. התהליך יאפשר הצפת מחלוקות ומתחים, מיתון חששות, וגיבוש מטרות משותפות מוסכמות. היקף שיתוף הציבור יהיה ביחס למורכבות וגודל המיזם.", ["מיפוי ויצרת מסגרת לשיתוף פעיל", "שיתוף ישיר ומתמשך", "היזון חוזר. שביעות רצון הציבור", "שותפות הציבור"]], "2.1.1": ["ניצול מיטבי של משאבי המים הטבעיים והמושבים במיזם תוך התייחסות לכלל המקורות התורמים, סוגי המים ואיכותם כדוגמת מים ממערכות טבעיות, מי שיטפונות, ומים מטוהרים, כולל הערכת ההשפעה על מקורות המים הטבעיים במרחב. מטרת העיקרון חיסכון במשאב המים וקידום פתרונות להשארת המים בתחום המיזם. בנוסף, לפי גודל והיקף המיזם: הבנה והטמעת תהליכים הידרולוגיים טבעיים כבסיס לתכנון כגון: ניתוח אגני פשטי הצפה, תהלכי זרימה על קרקעית ותת-קרקעית, תופעות עונתיות כגון בריכות חורף ושטחי ביצה.", ["מיפוי וניתוח צריכת משאב המים", "ניצול משאבי המים הטבעיים, המושבים והמותפלים", "איזון בצריכת מים", "מים מהמיזם תורמים לסביבתם"]], "2.1.2": ["שימוש באמצעי וויסות נגר על מנת לתת מענה לסיכונים ונזקי הצפות בתחום המיזם, במורד אגני ההיקוות ולאורך צירי ניקוז. שילוב שטחי חלחול, השהיה והצפה כחלק ממערך שטחי המיזם.", ["מיפוי סיכונים והזדמנויות", "גיוון באמצעים למימוש השהיית הנגר", "השהיית מרבית הנגר במיזם", "מים מהמיזם תורמים לסביבתם"]], "2.1.3": ["חשיפת משאב המים במערכות הטבעיות בפרויקט והפיכתו לזמין לטובת הגדלת שירותי המערכת האקולוגית. כדוגמת מי תיהום שעונים, ביצות ומעיינות בהתאם לסוג, מיקום, היקף ומורכבות המיזם.", ["סקר ומיפוי", "טיוב משאב המים Reclaimation", "שיקום המערכת האקו-הידרולוגית", "שיחזור המערכת האקו-הידרולוגית (Restoration)"]], "2.1.4": ["שימור של בתי גידול מימיים תוך העצמת תפקודם האקולוגי, הגדלת המגוון הביולוגי, וחוסן המערכת האקולוגית, ושמירה על קישוריות אקולוגית.", ["מיפוי המשאב", "טיוב (Reclamation)", "שיקום (Rehabilitation)", "שיחזור (Restoration)"]], "2.1.5": ["שילוב אלמנטים מעוצבים המעצימים ערכים בהיבטים נופיים, אקולוגים, סביבתיים, חברתיים, וחינוכיים של אזורי זרימה והשהיה לנגר, וחשיפת האלמנטים למשתמשים ושילובם באופן משמעותי במרחב.", ["מיפוי פתרונות ותקדימים", "עיצוב נופי בניהול נגר", "עיצוב חברתי", "העשרת המרחב"]], "2.2.1": ["על סמך הסקרים שבוצעו ועל פי סטאטוס המיזם, ניהול מאזן עבודות עפר שאינו פוגע בסביבה הטבעית ובנוף, על ידי ניצול מרבי של חומרי החפירה לצורכי ביצוע ושיקום הפרויקט, וזאת החל משלבי התכנון הראשוניים של המיזם.", ["מיפוי משאבים", "ניהול משאבים", "הקרקע כמשאב", "איזון עבודות עפר"]], "2.2.2": ["תכנון ועיצוב השומר על איכות הקרקע, מטיב עימה ומונע ארוזיה של קרקעות פוריות, קרקעות עליונות וקרקעות הראויות לשיקום על ידי שימוש בפתרונות המבוססים על חומרים טבעיים למניעת סחף וחתירה, כגון צמחייה, סוגי קרקע, שברי אבן (בקלאש), וחומרים מתכלים.", ["מיפוי, ניתוח והמלצות", "פתרונות משולבים", "פתרונות מחומרים טבעיים", "ניטור, שקיפות ושיתוף"]], "2.2.3": ["על סמך סקרים ומיפוי שבוצעו, יישום תכנון המטמיע את ממצאי הסקרים בהיבטים של ערכי טבע ונוף באתר ובסביבתו כולל צמחיה, מסלע, תכסית, טופוגרפיה, בתי גידול, ועוד. סעיף זה כולל הגדרת מינים לשימור ו/או להעתקה, התייחסות למינים אדומים, שימור גיאופיטים (צמחי בצל ופקעות), שימור תצורות גיאולוגיות ייחודיות.", ["מיפוי והצגת חלופות תכנון", "הימנעות מפגיעה בנוף ובטבע", "שיקום נוף", "העצמת נוף וטבע סובב"]], "2.2.4": ["על פי סוג הפרויקט, היקפו אופיו ומורכבותו, ועל סמך הסקרים שבוצעו, שטחי המיזם יעוצבו כבתי גידול עשירים, מגוונים וחסונים אקולוגית עבור צמחים ובעלי חיים, תוך התייחסות לגודל השטח והתאמתו למינים הרצויים בתכנון. הטמעת העקרון יעשה עם ליווי אקולוגי בכל שלבי המיזם.", ["הגדרת טיפוסי בתי הגידול במיזם", "הטמעת בית גידול בתכנון", "עיצוב בתי גידול מועצמים", "העצמת תפקודיות אקולוגית"]], "2.2.5": ["יצירת מערך שטחים פתוחים וצירים המעודדים קישוריות בין בתי גידול ומפחיתים את הסיכון לבידוד אוכלוסיות במערכות אקולוגיות", ["מיפוי", "רציפות וקישוריות", "עיצוב משמר איכות", "עיצוב מעצים"]], "2.2.6": ["הטמעת אמצעים ודרכים להבטיח את מלאי הצמחייה על פי דרישות התכנון, תוך הפחתת הצורך בשינויים בזמן הביצוע. כולל התייחסות לעצים בוגרים בעלי דרישות עיצוב מיוחדות, איסוף זרעים להכנת צמחים עשבוניים וכדומה.", ["תוכנית אב לצמחייה לשלב תכנון מוקדם", "הבטחת המלאי – טרום ביצוע ובמהלך הביצוע", "עמידה מלאה בתוכנית", "העצמת מיזמים נוספים"]], "2.2.7": ["עיצוב המבטיח את קיומו של מערך עצים בריא במרחב התכנון, תוך התייחסות לתשתית המאפשרת התפתחות וצמיחה לאורך שנים. יושם דגש על בתי גידול מתאימים לשורשים, התייחסות למרחב צמיחה מתאים לנוף העץ, רשת צל עצים המשכית, מקורות מים ותחזוקה קלה.", ["מיפוי המשאב", "יישום והטמעה", "שימור וטיפוח", "העצמה וחיבור לסביבה"]], "2.2.8": ["ייצור נוחות אקלימית במרחב המתוכנן בהתאמה למדד נוחות אקלימית מוסכם המתאים לאזור התכנון. מתוך מטרה לייצר מרחבים ציבוריים פתוחים שמישים כל עונות השנה. יתוכננו אזורים ממותני אקלים, הפרושים בשטחי המיזם בצורה מיטבית בהתאמה לאזור האקלימי. תינתן עדיפות לפתרונות מבוססי טבע כדוגמת הצללת עצים, אלמנטי מים, שטחים מגוננים, קירות וגגות ירוקים.", ["ניתוח אקלימי", "תכנון אקלימי מוקדי", "מערך מוקדים ממתנים אקלימית", "תנועה רציפה ונוחה אקלימית"]], "2.2.9": ["העלאת תכסית הצמחייה באתר על מנת לתמוך בשירותי אקוסיסטמה דוגמת ספיחת פחמן, ייצור חומר אורגני, מים, ומיתון אקלימי. חישוב לפי נספח 1", ["מיפוי וחישוב", "מיתון השפעות הפיתוח", "איזון מסה צמחית", "הגדלת הנפח הצמחי"]], "2.2.10": ["הפחתת הסיכון לשריפות הרסניות בישובים ובשטחים פתוחים באמצעים מגוונים – אדריכליים, נופיים, וטכנולוגיים.", ["מיפוי וניתוח", "גיבוש מסמך מדיניות", "הטמעת פתרונות", "ניטור ובקרה"]], "2.3.1": ["הערכת היקף פליטות גזי חממה לאורך מחזור החיים של המיזם (Lifecycle impact assessment - LCA) היא הדרך המיטבית למדוד ולהפחית את טביעת הרגל הפחמנית שלו, ובכך לתרום לעמידה ביעדים לאומיים ועולמיים להפחתת פליטות גזי חממה. מיזמי פיתוח נופי כוללים שימוש נרחב בחומרי בנייה עתירי פליטות כדוגמת בטון, אספלט ופלדה. פיתוח נופי כולל גם נטיעה ושתילה של צמחים הסופחים פחמן ומסייעים בצמצום הפליטות לאורך חיי המיזם. הבנת היקף הפליטות לאורך חיי המיזם מאפשרת יצירת \"תקציב פחמן\" המתחשב בהשפעה הסביבתית של המיזם לאורך זמן ולעמידה ביעדי הפליטות הלאומיים.", ["מיפוי פליטות לאורך חיי המיזם", "מיזם מופחת פליטות", "מיזם מאוזן פליטות", "מיזם סופח פחמן"]], "2.3.2": ["שימוש בחומרי בנייה ומוצרים מחברות וספקים המחויבים לשמירה על הסביבה והפחתת הכרייה והשימוש במשאבים גולמיים. זאת ע\"י שימוש מחדש בחומרים ממוחזרים או בעלי תקינה ירוקה, המיוצרים תוך שמירה והגנה על משאבי הטבע.", ["מיפוי מצאי", "שילוב מוצרים ירוקים", "מיזם ירוק", "הרחבת מעגל ההשפעה"]], "2.3.3": ["הפרויקט משלב מבנים ומרכיבי פיתוח הקיימים באתר אשר זוהו כחשובים וכמייצגים תקופות קודמות של המרחב. אלמנטים אלו יבואו לידי ביטוי בתכנון החדש, תוך שילובם בפרוגרמה החדשה של התוכנית", ["מיפוי המשאב", "שימור בפיתוח", "שילוב בפיתוח", "העצמת היבטים היסטוריים"]], "2.3.4": ["שימוש חוזר בחומרים משטח התכנון דוגמת ריצוף, אבן, עץ, בטון ובולדרים שיביא לצמצום השימוש במשאבי הטבע ולצמצום האנרגיה הנדרשת לייצור מוצרים ולשינוע חומרים", ["הפרוייקט ישלב חומרים בעלי תוכן ממוחזר ותו תקן ירוק.בנוסף, מנהלי הפרוייקט ויכתובו לכל ספקים מכתב התומך באימוץ תהליכים ותקנים ללהפחתת טביעת הרגל האקולוגית.", "מיפוי המשאב", "שימוש חוזר", "שימוש חוזר"]], "2.3.5": ["רכש חומרים והתקשרות עם ספקים מקומיים מהסביבה הקרובה (רדיוס עד 50 ק\"מ) לאתר שיביא לצמצום הוצאות האנרגיה הנדרשת להובלה, וקידום הזהות המקומית", ["מיפוי", "יצרת מסגרת שתבטיח שימוש בחומרים וספקים מקומיים", "התקשרות מקומית", "העצמת הקהילה המקומית"]], "2.3.6": ["עידוד שקיפות של רשימת המרכיבים של חומרי הפרויקט דוגמת ריהוט רחוב, פרטים וחומרי גמר, חומרי איטום ודבקים, מתוך מטרה להפחית את השימוש בחומרים המסוכנים לבריאות האדם והסביבה הטבעית כדוגמת חומרים נדיפים וחומרים מסרטנים", ["תמיכה בתעשייה בטוחה", "מיפוי חומרים בטוחים במיזם", "תמיכה בחומרים בטוחים", "שימוש בחומרים בטוחים"]], "2.3.7": ["הטמעת פתרונות פיתוח המעודדים ניהול יעיל של צריכת אנרגיה במרחב הפרויקט, לרבות אמצעי בקרה על צריכת האנרגיה והפחתתה", ["מיפוי צריכה", "חיסכון בצריכה", "ניטור ובקרה", "ייעול צריכה מרחבי ושיתופי פעולה"]], "2.3.8": ["הטמעת פתרונות המשלבים ייצור אנרגייה מתחדשת באתר או ייצור אנרגיה מחוץ לפרויקט, כולל אופני שימוש באנרגיה זו (לדוגמה רכבים חשמליים)", ["חינוך ונראות", "יישום נרחב", "איזון אנרגטי", "איזון חיובי"]], "2.3.9": ["מניעת זליגת אור ובוהק לילי מגבולות האתר לסביבה מבלי לסכן את הפעילות באתר. התאמת טמפרטורת האור לרגישות בע\"ח וצמחים בשטחים פתוחים.", ["ניתוח השפעה", "תכנון למניעה", "מניעת זיהום אור", "ניטור ובקרה"]], "2.4.1": ["הגדרת ממשקים בין טבע לעיר וטבע בעיר. חינוך לשימור הטבע וחשיפת הציבור אליו. הגדרת מדיניות, שיטות ואמצעים לניהולו.", ["זיהוי ושימור", "שיתוף הציבור ובעלי עניין", "אחזקה ותפעול שוטף", "הרחבת מעגלי הטבע העירוני"]], "2.4.2": ["עיצוב חללים רב-תכליתיים במרחב הציבורי על ידי שילוב ועירוב שימושים במרחב הנתון יאפשר ניצול מיטבי של הקרקע לצורכי בריאות הציבור ורווחתו, תוך שמירה על איכות רמת השירות ואיכות המרחב.", ["מיפוי צרכים", "עיצוב ותכנון", "שימוש ממושך וארוך טווח", "הרחבת מעגלי השותפות וחלוקת המשאב"]], "2.4.3": ["פיתוח המעודד היבטים כלכליים וחברתיים של הקהילות המקומיות, כגון יצירת מקומות עבודה, תקשורת עם ספקים מקומיים, תיירות, תכנון מרחבים המעודדים קהילתיות וכלכלה שיתופית. מיפוי ומיתון השפעות שליליות של הפיתוח על חיי הקהילה, והתייחסות תכנונית הצופה מגמות עתידיות.", ["מיפוי", "תכנון מושכל", "תכנון רחב ומשתף קהילה", "מסגרת מעצימה לעתיד משתנה"]], "2.4.4": ["לשמר ולטפח את ייחודיות האתר בהיבט התרבותי, הנופי והסביבתי. להחיות שכבות של מידע היסטורי-תרבותי הקשורות באתר, תוך התאמה לצרכי ההווה והתאמה לעתיד. להדגיש את מיקומו בזמן ובמרחב ולטפח את ייחודו המקומי.", ["מיפוי", "ייצוג ערכי הקהילה והמקום", "שימור וטיפוח", "העצמת אופי הקהילה והמקום"]], "2.4.5": ["מיזם המייצר הרמוניה בין מרכיביו השונים לכדי תוצר שהוא מקור להשראה ומגדיל את השייכות והגאווה למקום. המיזם מטמיע שיקולים של אסתטיקה בכל פרט של המרחב היומיומי ובכך מעלה את הרף בתחומי התכנון, הביצוע והתחזוקה", ["מיפוי", "הטמעה", "הטמעה משמעותית", "השפעה מעבר לגבול המיזם"]], "2.4.6": ["הבטחת קישוריות מכלילה ורב גילאית בין אזור מגורים לתחנות תחבורה ציבורית, למבני ציבור ומוקדי עניין בעזרת רשת בטוחה רציפה ונוחה לתנועת הולכי רגל, רוכבי אופניים ואמצעי תנועה אישיים וכלי רכב רכים אחרים דוגמת קלנועית, קורקינט ורכינוע. שבילי הליכה ונתיבים קלים להתמצאות ולשימוש יפחיתו את השימוש ברכבים אישיים ויגבירו את האטרקטיביות של השטחים הפתוחים במרחב המתוכנן. יושם דגש על רציפות תנועתית, על שיפועי הליכה, על קריאות ועל בטיחות המשתמשים בנתיבים אלה", ["מיפוי, תיאום וקישור למערכות קיימות", "מרכיב נוסף במערכת קיימת", "קישוריות לעתיד", "מערכת תנועה מעצימה"]], "2.4.7": ["הנגשת המרחב הציבורי הפתוח לכלל המבקרים והמשתמשים ליצירת סביבה בטוחה ומובנית המאפשרת התמצאות והתנהלות עצמאית, שוויונית, ומכבדת והנאה מהחוויות שמזמן המרחב, תוך שיפור רף תקנות הנגישות", ["זיהוי צרכי נגישות בקהילה", "נגישות משופרת", "מענה בקהילה", "השפעה מרחבית חיובית"]], "2.4.8": ["פרוגרמת תכנון השטחים הפתוחים תכלול אזורים המשמשים לגינון יצרני כדוגמת: מתחמי גינון קהילתי, בוסתנאות ושטחים יצרניים, גינון טיפולי, אזורי ליקוט, ויער מאכל בתחום המיזם.", ["מיפוי הזדמנויות", "הטמעת גינון יצרני", "עירוב הקהילה (stewardship)", "תפעול ארוך טווח"]], "2.4.9": ["יצירת מרחבים נוחים ובטוחים לתנועה לא ממונעת בכל שעות היממה. שילוב מערכות המעודדות פעילות גופנית", ["מיפוי צרכי ופעילות גופנית והליכתיות", "עידוד פעילות גופנית; העשרת שימושים לאורך הציר", "תכנון למגוון אוכלוסיות", "חיבורים אזוריים"]], "2.4.10": ["שיפור הבריאות והרווחה הנפשית (Well being) של השוהים במרחב הפתוח התורם לרוגע, להתפעלות ולתחושת החיבור לטבע* בעזרת חשיפה פיזית או בקשרי מבט לסביבה טבעית ושהייה בהם.", ["זיהוי הקיים ושימורו", "העצמה של הטבע במיזם", "מרחבי רוגע ורווחה נפשית לאורך זמן", "הרחבת ההשפעה מעבר לתחומי המיזם"]], "2.4.11": ["צמצום מפגעי רעש ותכנון סביבות שקטות, בכל אורך החיים של המיזם , תוך הטמעת פתרונות להפחתת הרעש באופן המיטיב עם המיזם והמרחב בהיבט התפעולי, החזותי והאקולוגי.", ["מיפוי", "מיתון רעש", "הפחתת רעש ניכרת בתחומי ובסמיכות למיזם", "ללא שינוי ואף הפחתה ברמת הרעש"]], "3.1.1": ["תכנון הביצוע יציג מבנה ארגוני המורכב מאנשי מקצוע מוסמכים בהתאם להיקף הפרויקט ומורכבותו, אשר בין היתר, גם מייצגים את תחום הנוף, הסביבה והחברה וכן ההיבטים של קיימות המיושמים במיזם. יוגדרו תפקידים, סמכויות ונוהלי עבודה המבטיחים את איכות העבודה תוך קידום עקרונות הקיימות בביצוע, בבקרת איכות הפרויקט ובהבטחת האיכות של מרכיביו השונים.", ["מבנה ארגוני מקיים", "נהלי עבודה מקיימים", "בקרת תהליכים והבטחת איכות", "ליווי מתואם לתכנון וביצוע"]], "3.2.1": ["יועמדו לרשות הפרויקט כל האמצעים כדוגמת תוכניות, תקציב וכוח אדם, לניהול אתרים ומוקדי בנייה במהלך הביצוע כך שהביצוע אינו חורג מתחום האתר, ויצמצם את השפעותיו הסביבתיות. כל טיפול בכל מרכיבי הפסולת והזיהום שנוצרים במהלך הביצוע לא יהיה מטרד סביבתי או גורם משיכה לבעלי חיים. כל אתרי הבנייה ישוקמו על פי תוכנית שאושרה מראש.", ["תוכניות ונהלים", "שקיפות ונראות המחנה", "שימור ערכי טבע ונוף", "העצמה סביבתית"]], "3.2.2": ["תכנון הביצוע מציג תוכנית להכוונה, לניהול ולבקרת התנועה אל אתר הפרויקט. במהלך הביצוע, תנועת כלים בדרכים לא תהיה מטרד במרחב ולא תגרום למפגעים", ["מיפוי דרכים", "גיבוש תוכנית תנועה", "התייחסות לכל בעלי העניין + פיקוח", "העצמה סביבתית"]], "3.2.3": ["תכנון הביצוע מטמיע את האמצעים לנהל את חומרי החפירה והמילוי על פי הממצאים בפועל תוך שמירה על ההיבטים הסביבתיים שהוגדרו בחזון המיזם, לרבות תוך התמודדות עם שינויים מהותיים המתגלים במהלך הביצוע העלולים לשנות את המאזן של עבודות העפר ואת הנחות היסוד לגבי הטיפול בחומרים.", ["מיפוי סוגי קרקעות", "שימור ערכי טבע ונוף", "ניהול עבודות אקטיבי", "העצמה סביבתית"]], "3.2.4": ["תכנון הביצוע מטמיע את האמצעים (תיאום, תכנון, תקציב, כוח אדם וכולי) המבטיחים התחשבות בסביבה ובקהילות בסביבת הפרויקט במהלך ביצוע. הפרויקט לא ייחשב כמכשול פיזי בין מוקדים, כמוקד רעש, מקור לזיהום אור, אבק וכולי.", ["מיפוי", "קביעת נהלים", "שקיפות ופתיחות", "העצמת הציבור"]], "3.2.5": ["תכנון הביצוע כולל את כל הנדרש: תיאום, תכנון, תקציב, כוח אדם וכולי, וזאת כדי לשקם את השטחים שהופרו במהלך עבודות הביצוע מחוץ לתחום הפרויקט. דרכי ביצוע, מעקפים, הסדרי ניקוז זמניים, הידוק קרקעות חקלאיות, סילוק מערומי עפר, וכולי ישוקמו בתום הביצוע על פי דרישות בעלי העניין המעורבים, וסביבת הפרויקט תיראה נקייה, מסודרת והולמת לרמת הפרויקט עצמו. *בשלבי התכנון, יתבצעו התאמות להנחיות והוראות התוכנית כדי להבטיח ביצועה. במיזם לביצוע, ההסדרות יתבצעו עד למסירת הפרויקט", ["מיפוי מפגעים והפרות", "נהלים ומעקב", "שיקום נופי", "העצמה סביבתית"]], "3.2.6": ["הפרויקט יקדם טיפול במניעה, סילוק, הטמנה, והדברה של צמחייה פולשנית בשטח האתר, בשוליו ולאורך צירי תנועה המשמשים להקמת הפרויקט. הטיפול יכלול ניטור וביצוע מעקב לצמחייה פולשנית המתחדשת או הופעתה בזמן הביצוע כמו גם ממשק תחזוקה להדברתה לאחר המסירה, כולל שיתופי פעולה עם גורמים אחרים האחראיים עליה, כגון חקלאים המעבדים שדות חקלאיים ונותני שירותי הדברה כמו רשט\"ג.", ["מיפוי ומניעה", "ניטור וטיפול", "בקרה לאחר ביצוע", "הרחבת מעגלי הטיפול"]], "4.1.1": ["הפרויקט יציג תוכנית תחזוקה לכלל מרכיבי הגינון: צמחיה, השקיה קרקע ותכסית הקרקע והקצאת משאבים מתאימים לתחזוקה שנתית בתקציב הפרויקט. דרישות התחזוקה בתחום הגינון יפרטו את הנדרש לאורך ציר הזמן, משלב התבססות הצמחייה ולאורך שנות קיומו של הפרויקט. המפרט ייתן מענה לאופי הגנני הרצוי לפי חלוקת אזורים /סוגי צומח וכד'", ["תחזוקה מופחתת -", "תוכנית תחזוקה ותפעול", "תחזוקה ברת קיימה", "שיתוף פעולה והנגשת הידע"]], "4.1.2": ["תכנון שמקטין את הצורך בשימוש בדשנים וחומרי הדברה כימיים במטרה להקטין את הנזקים לסביבה (אדם, בע\"ח, אויר, קרקע, מקורות מים וצמחיה)", ["היערכות מבעוד מועד", "תוכנית טיוב וטיפול", "מיחזור פסולת הגן", "שילוב אמצעים ביולוגיים - שיתוף פעולה והנגשת הידע"]], "4.2.1": ["עיצוב תחזוקה קלה המתייחס לקלות תחזוקה, למלאי פרטים ולזמני טיפול. אסטרטגיית תפעול ותחזוקה יכולה לסייע בהפחתת עלויות ופסולת לכל אורך החיים של הפרויקט.", ["מיפוי רמת תחזוקה של מרכיבי המיזם הדוממים לאורך מחזור החיים של המיזם*", "רמת תחזוקה משופרת", "רמת תחזוקה נמוכה", "שת\"פ והנגשת הידע"]], "4.2.2": ["ייעוד מקומות אחסון ואיסוף פסולת למיחזור, לרבות הטמעת נהלים ומציאת שותפים לקידום הנושא. מחזור פסולת בשטח הגן עצמו לתועלת הגן וכדי להפחית את הצורך בשינוע אשפה וצבירתה", ["מיפוי סוגי הפסולת הצפויים", "תוכנית ניהול פסולת", "מיחזור בתחום המיזם", "שיתופי פעולה והנגשת הידע"]], "4.3.1": ["מעקב, ניטור ותחזוקה של תהליכים אקולוגיים במטרה לוודא קיום ובריאות של תהליכים אקולוגיים ואוכלוסיות נמדדות, וקידום שיתופי פעולה להשגת מטרות אלו.", ["גיבוש תפיסת שיקום", "הטמעת תהליכי שיקום", "תהליכי שיקום המעצימים מערכות אקולוגיות", "שיתוף פעולה והנגשת הידע"]], "5.1.1": ["יישום מדיניות של מדידה, של מעקב ושל שיפור תפקודיות המרחב והעיצוב. שילוב מערכות ניטור למדידת צריכה ומניעת בזבוז מים, אנרגיה ופסולת", ["מדידה ומעקב", "מדידה מקיפה", "מדידה בזמן אמת", "הפצת הידע"]], "5.1.2": ["קידום הבנה של תחום הקיימות והשפעתו החיובית על המשתמשים באמצעות לימוד ומידע על האתר ועל המתקנים, כמו גם שיתוף הידע שנאסף על תפקודיות האתר לטובת קידום הקיימות בפרויקטים נוספים. לדוגמה, שלטי הסבר על מגוון נושאים: מערכות קיימות, עקרונות עיצוביים, שמירת ערכי טבע והשפעה חיובית על הסביבה, כתיבת מקרה בוחן ופרסומים", ["תקשורת חזותית", "שיתוף קהילה ושליחות (stewardship)", "חינוך מתמשך לקיימות", "שקיפות והפצת הידע"]], "5.2.1": ["בחינה ואימוץ ראשוני (early adopters) של חומרים וטכנולוגיות חדשניים המשפרים את ביצועי הפרויקט המתוכנן בהיבטים כלכלייים חברתיים וסביבתיים, דוגמת הפחתת השימוש במשאבים מתכלים, שיפור הזדמנויות לכלכלה מעגלית,העצמה של שירותי איקוסיטמה, מגוון ועושר מינים, צמצום מקורות זיהום וחיסכון באנרגיה ובמים.", ["בחינת חלופות", "אימוץ מוקדם ל BMP", "מיזם פיילוט", "פעילות אקטיבית לקידום תקינה"]], "5.3.1": ["חיבור הפרויקט למערכות ואמצעים לאיסוף, ועיבוד נתונים, והצגת מידע בסביבה הבנויה המעודדות קריאות, ייעול ושימוש מיטבי באתר כדוגמת חיסכון במשאבים, שמירה והעצמה של בתי גידול, חיזוק קהילתיות וחינוך לקיימות. המערכות עושות שימוש בטכנולוגיית חיישנים, חישה מרחוק או מיקום סלולר לצורך איסוף נתונים ועיבודם למידע המשמש לטובת אסטרטגיה תפעולית בטווח הבינוני והארוך. יושם דגש על שמירת פרטיות המשתמשים ושימוש דמוקרטי בנתונים.", ["מיפוי פוטנציאל", "ניהול מבוסס מידע של תשתיות, קהילות ומרחבים", "שיתופיות וניהול מקומי מבוסס מידע", "שיתוף הנתונים והמידע, משוב והטמעה"]], "5.4.1": ["המיזם יקדם תיקון ליקויים סביבתיים שבוצעו בעבר על ידי גורמים אחרים מחוץ לתחום הפרויקט עצמו, כגון שיקום אתר שפיכה או כרייה פיראטיים, מבצעי ניקיון, פיתוח ועוד. העשייה תהיה לטובת הציבור הרחב ו/או לשמירה וטיוב של מערכות אקולוגיות טבעיות", ["מיפוי", "הסכמים ושותפויות", "NA", "פיצוי סביבתי"]], "5.2.2": ["חיבור הפרויקט למערכות חכמות בסביבה הבנויה המעודדות קריאות, שימוש מיטבי באתר, חיסכון במשאבים והעלאת מודעות הציבור לנושא", ["", "", "", ""]]};
+const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const TREES=new Set(['oak','fruit','palm','pine']),SHADERS=new Set(['oak','fruit','pine','shadeS','solar']);
+const HARDG=new Set(['paved','plaza','park']),HARDO=new Set(['play','solar','amph','kiosk','busstop','fount','fitness']);
+const WALK=new Set(['path','paved','plaza','bike','bridge']);
+const PEOPLE=new Set(['path','paved','plaza','bike','bridge','dog','play','bench','fitness','amph','kiosk','tap','fount','cart','picnic']);
+const PLANTG=new Set(['meadow','shrub','flowers','lawn','rain','wet','mound','garden']);
+const WATER=t=>t==='canal'||t==='stream';
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+const SOIL=[null,'lawn','meadow','shrub','mound','garden'],SEAT=[null,'path','paved','plaza','lawn','meadow','shrub','mound','dog','garden'],
+ ANYG=[...SEAT,'bike','park','flowers'],HARDON=[null,'path','paved','plaza','lawn','mound'],COVER=[null,'path','paved','plaza','lawn','bike','park'];
+const T_SOIL='רק על אדמה, דשא, בר, שיחים, גבעה או גינה. לא על שביל או משטח קשה. על אספלט: מפרקים אותו אוטומטית (+2).',
+ T_SEAT='על כמעט כל קרקע: אדמה, שביל, רחבה, דשא, בר, גינה. לא במים ולא בשביל אופניים.',T_HARD='על אדמה, שביל, רחבה, דשא או גבעה.';
+const CATS=[['infra','שבילים ותשתית'],['trees','עצים'],['green','צמחייה ומים'],['fun','פנאי וקהילה'],['furn','ריהוט ואנרגיה']];
+const TOOLS=[
+{id:'look',n:'מבט',c:0,col:'#ffffff',d:'גררו כדי לסובב. גלגלת לזום.'},
+{id:'dozer',n:'דחפור',c:0,col:'#e0a11b',d:'גררו מלבן כדי לנקות כמה משבצות בבת אחת: נשארת אדמה חשופה. פירוק אספלט עולה 2 למשבצת. עצים ותיקים וכתמים רגישים נשמרים, אלא אם לוחצים עליהם ישירות.'},
+{id:'path',L:'g',cat:'infra',n:'שביל מחלחל',c:3,col:'#dcc79f',d:'חצץ מהודק: נגיש ומחלחל. מתחבר אוטומטית לשבילים סמוכים.'},
+{id:'paved',L:'g',cat:'infra',n:'שביל סלול',c:4,col:'#a3aaae',d:'נוח בכל מזג אוויר, אבל אוטם לנגר.'},
+{id:'bike',L:'g',cat:'infra',n:'שביל אופניים',c:4,col:'#c4675a',d:'תנועה פעילה. הפסים ממשיכים ממשבצת למשבצת.'},
+{id:'bridge',L:'g',cat:'infra',n:'גשר',c:10,col:'#9b6b43',d:'מעבר מעל הנחל או התעלה. מתחבר לשבילים משני הצדדים.'},
+{id:'restore',cat:'infra',n:'שיקום נחל',c:12,col:'#2a8fd0',d:'מפרקים תעלה מבוטנת או חושפים נחל קבור.'},
+{id:'busstop',L:'o',on:[null,'path','paved'],onTxt:'רק במשבצות שבשולי המגרש (ליד הכביש), על אדמה או שביל.',cat:'infra',n:'תחנת אוטובוס',c:20,col:'#2f7d4f',d:'מחברת את הפארק לתחבורה ציבורית ומביאה יותר מבקרים.'},
+{id:'park',L:'g',cat:'infra',n:'חניה',c:5,col:'#4f555b',d:'מבקרים מבקשים ויש דמי חניה. אבל אוטמת ומחממת.'},
+{id:'oak',L:'o',on:SOIL,onTxt:T_SOIL,cat:'trees',n:'אלון / חרוב',c:7,col:'#2f7a35',d:'עץ מקומי: צל רחב ובית גידול. גדל לאט.'},
+{id:'fruit',L:'o',on:SOIL,onTxt:T_SOIL,cat:'trees',n:'עץ פרי',c:6,col:'#e08a2c',d:'רימון, תאנה, לימון. גינון יצרני, צריך מים.'},
+{id:'palm',L:'o',on:SOIL,onTxt:T_SOIL,cat:'trees',n:'תמר',c:8,col:'#8aa14a',d:'מרשים ואייקוני, כמעט בלי צל.'},
+{id:'pine',L:'o',on:SOIL,onTxt:T_SOIL,cat:'trees',n:'אורן',c:4,col:'#245a3a',d:'זול וגדל מהר. דליק מאוד: לא ליד בתים.'},
+{id:'meadow',L:'g',cat:'green',n:'צמחיית בר',c:3,col:'#c6cd66',d:'חסכונית ועשירה במינים. יבשה בקיץ: לא צמוד לבתים.'},
+{id:'shrub',L:'g',cat:'green',n:'שיחים ותבלינים',c:4,col:'#8c86b8',d:'מרווה, לוונדר, קורנית. חסכוני, פרפרים ודבורים.'},
+{id:'flowers',L:'g',cat:'green',n:'ערוגת פרחים',c:5,col:'#e86f9a',d:'יפה ומושך, צמא למים.'},
+{id:'lawn',L:'g',cat:'green',n:'מדשאה',c:4,col:'#7fcf55',d:'נעים לשבת, צמא מאוד למים.'},
+{id:'rain',L:'g',cat:'green',n:'גינת גשם',c:10,col:'#5c8f63',d:'קולטת ומחלחלת נגר. הכי טובה ליד שביל.',req:'hydro'},
+{id:'wet',L:'g',cat:'green',n:'בריכת חורף',c:15,col:'#3fa0d4',d:'בית גידול לח, מושכת ברווזים. בפשט ההצפה או צמוד לנחל.',req:'hydro'},
+{id:'mound',L:'g',cat:'green',n:'גבעת נוף',c:6,col:'#9cc45a',d:'מעודפי העפר. תצפית ומגלשת דשא.'},
+{id:'fount',L:'o',on:[null,'path','paved','plaza'],onTxt:'על אדמה, שביל או רחבה.',cat:'green',n:'מתזי מים',c:18,col:'#7cc8ee',d:'מקרר בקיץ, הילדים משתגעים. צורך מים.'},
+{id:'play',L:'o',sz:2,on:HARDON,onTxt:T_HARD,cat:'fun',n:'גן משחקים',c:40,col:'#e7774a',d:'מגלשה, נדנדות וארגז חול. תופס 2×2.'},
+{id:'fitness',L:'o',on:HARDON,onTxt:T_HARD,cat:'fun',n:'פינת כושר',c:15,col:'#5b7bd5',d:'כושר לבוגרים ולגיל השלישי.'},
+{id:'plaza',L:'g',cat:'fun',n:'רחבה',c:8,col:'#ece2cf',d:'שוק, מפגשים, אירועים. משטח אטום.'},
+{id:'amph',L:'o',sz:2,on:[...HARDON,'meadow'],onTxt:T_HARD,cat:'fun',n:'אמפי ובמה',c:45,col:'#c9b48e',d:'הופעות ואירועים, מכניס כסף. תופס 2×2. רועש: רחוק מהבתים.'},
+{id:'garden',L:'g',cat:'fun',n:'גינה קהילתית',c:8,col:'#7b5232',d:'גינון יצרני ומפגש שכנים.'},
+{id:'dog',L:'g',cat:'fun',n:'גינת כלבים',c:12,col:'#a7c080',d:'מבוקש מאוד. הגדר נסגרת סביב כמה משבצות. לא צמוד למתקני משחק.'},
+{id:'kiosk',L:'o',on:[null,'path','paved','plaza'],onTxt:'על אדמה, שביל או רחבה.',cat:'fun',n:'קיוסק',c:30,col:'#e9b44c',d:'מכניס כסף מהמבקרים. צריך פחים לידו.'},
+{id:'cart',L:'o',on:[null,'path','paved','plaza','lawn'],onTxt:'על אדמה, שביל, רחבה או דשא.',cat:'fun',n:'עגלת קפה',c:12,col:'#a0522d',d:'קפה ומאפה לעוברים ושבים. הכנסה קטנה ותמידית. צריכה פחים לידה.'},
+{id:'hide',L:'o',on:[null,'meadow','shrub','lawn','path'],onTxt:'על אדמה, בר, שיחים, דשא או שביל.',cat:'fun',n:'מסתור צפרות',c:12,col:'#8b6a45',d:'ליד מים: צפייה בציפורים וחינוך.'},
+{id:'bench',L:'o',on:SEAT,onTxt:T_SEAT,cat:'furn',n:'ספסל',c:3,col:'#9b6b43',d:'עם מבט לעצים או למים: רוגע. אפשר להציב על השביל עצמו.'},
+{id:'picnic',L:'o',on:SEAT,onTxt:T_SEAT,cat:'furn',n:'שולחן פיקניק',c:5,col:'#b07a45',d:'משפחות נשארות יותר זמן. הכי טוב בצל עץ, ליד מדשאה.'},
+{id:'shadeS',L:'o',on:COVER,onTxt:'מעל אדמה, שביל, רחבה, דשא, שביל אופניים או חניה.',cat:'furn',n:'סוכת צל',c:10,col:'#f0e6d2',d:'צל מיידי, עד שהעצים יגדלו.'},
+{id:'solar',L:'o',on:COVER,onTxt:'מעל אדמה, שביל, רחבה, דשא, שביל אופניים או חניה.',cat:'furn',n:'פרגולה סולארית',c:25,col:'#23395d',d:'צל וחשמל נקי. מעולה מעל חניה.',req:'energy'},
+{id:'lamp',L:'o',on:ANYG,onTxt:'על כל קרקע יבשה.',cat:'furn',n:'פנס',c:4,col:'#ffd34d',d:'ביטחון בערב. לא מול חלונות ולא ליד מים.'},
+{id:'tap',L:'o',on:SEAT,onTxt:T_SEAT,cat:'furn',n:'ברזייה',c:5,col:'#3d7bd6',d:'מים לשתייה, גם לכלבים.'},
+{id:'bins',L:'o',on:SEAT,onTxt:T_SEAT,cat:'furn',n:'מיחזור וקומפוסט',c:8,col:'#2f9e5b',d:'ניהול פסולת בתוך הפארק.'},
+{id:'sign',L:'o',on:ANYG,onTxt:'על כל קרקע יבשה.',cat:'furn',n:'שלט הסבר',c:4,col:'#5a4632',d:'חינוך לטבע. ליד מים ובתי גידול.'},
+{id:'art',L:'o',on:SEAT,onTxt:T_SEAT,cat:'furn',n:'אמנות סביבתית',c:15,col:'#c2477c',d:'פסל מחומרי האתר.'}];
+const TL=Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+const TEAM=[
+{id:'eco',n:'אקולוגית',c:60,d:'סקר טבע. חושפת ערכי טבע שלא רואים.'},
+{id:'hydro',n:'הידרולוג',c:60,d:'ממפה את פשט ההצפה ונחלים קבורים. פותח גינות גשם ובריכות חורף.'},
+{id:'arbor',n:'אגרונומית',c:40,d:'מבטיחה מלאי שתילים ושמירה על העצים.'},
+{id:'comm',n:'מנחת שיתוף ציבור',c:50,d:'אוספת את משאלות התושבים.'},
+{id:'energy',n:'מהנדס אנרגיה',c:50,d:'תאורה חכמה, פרגולות סולאריות, חישוב פחמן.'}];
+const VISION=[
+{id:'water',n:'מים בלב הפארק',ok:m=>m.rf>=.5&&m.cnt.rain+m.cnt.wet>=6},
+{id:'shade',n:'צל לכולם',ok:m=>m.shade>=.65&&m.peopleN>=8},
+{id:'nature',n:'טבע עשיר ורציף',ok:m=>m.hab>=5&&m.corrWE},
+{id:'comm',n:'קהילה פעילה',ok:(m,S)=>m.cnt.garden>=2&&m.cnt.play>=1&&(m.cnt.plaza+m.cnt.amph>=1||S.her==='reuse')},
+{id:'zero',n:'אפס פסולת',ok:(m,S)=>m.cnt.bins>=2&&S.mats.recycled&&S.ev.rubble===1},
+{id:'energy',n:'אנרגיה נקייה',ok:(m,S)=>m.cnt.solar>=3&&S.hires.energy}];
+const MATS=[{id:'recycled',n:'חומרים ממוחזרים',c:50},{id:'local',n:'ספקים מקומיים, עד 50 ק"מ',c:40},{id:'safe',n:'חומרים בטוחים, ללא רעלים',c:30}];
+const EVENTS=[
+{k:'org',t:'מי מנהל את האתר?',d:'הקבלן עולה לשטח מחר.',p:'3.1.1',o:[['מנהל עבודה בלבד',0],['ממונה סביבה וקהילה בצוות',30],['ממונה סביבה + ועדת מעקב של תושבים',50]]},
+{k:'fence',t:'העצים הוותיקים',d:'כלים כבדים יעברו ליד העצים.',p:'3.2.1',o:[['אין זמן, ניזהר',0],['גידור אזורי השורשים',25]]},
+{k:'trucks',t:'המשאיות מגיעות',d:'60 משאיות בשבוע. מאיפה ייכנסו?',p:'3.2.2',o:[['דרך הרחוב השכונתי',0],['מהכביש הראשי',20],['מהכביש הראשי, מחוץ לשעות בית הספר',35]]},
+{k:'earth',t:'800 קוב עודפי עפר',d:'החפירות השאירו ערמות עפר.',p:'2.2.1 · 2.2.2 · 3.2.3',o:[['לפנות לאתר הטמנה',30],['לעצב גבעות נוף באתר',10],['גבעות + שמירת הקרקע העליונה לשתילה',25]]},
+{k:'rubble',t:'הריסות ואספלט ישן',d:'פסולת, אספלט ובטון שבורים באתר.',p:'2.3.4',o:[['לפנות לפסולת בניין',20],['לגרוס ולשלב בשבילים ובפסלים',10]]},
+{k:'quiet',t:'לוח הזמנים לחוץ',d:'העירייה רוצה לפתוח לפני החגים.',p:'3.2.4',o:[['לעבוד גם בלילות',0],['שעות שקטות ומעבר בטוח לתושבים',20],['שעות שקטות + עדכון שבועי לשכונה',35]]},
+{k:'restore',t:'השוליים שנפגעו',d:'דרכי הגישה הזמניות השאירו פס קרקע הרוס מחוץ לאתר.',p:'3.2.5',o:[['להשאיר כמו שזה',0],['לשקם את השוליים',25],['לשקם ולזרוע צמחי בר מקומיים',40]]},
+{k:'invasive',t:'פולשים!',d:'שיטה כחלחלה ואילנתה צצו בערמות העפר.',p:'3.2.6',o:[['להתעלם',0],['לעקור פעם אחת',15],['לעקור ולנטר שלוש שנים',30]]}];
+const OPS=[{id:'plan',n:'תוכנית תחזוקה שנתית',c:40,p:'4.1.1'},{id:'nochem',n:'בלי ריסוס: הדברה ביולוגית',c:15,p:'4.1.2'},{id:'durable',n:'פרטים עמידים ומלאי חלפים',c:20,p:'4.2.1'},{id:'waste',n:'קומפוסט גזם במקום',c:12,p:'4.2.2'},{id:'monitor',n:'ניטור אקולוגי (וגמבוזיות נגד יתושים)',c:25,p:'4.3.1'}];
+const EXC=[{id:'sensors',n:'חיישני מים ואנרגיה',c:40,p:'5.1.1 · 5.2.2',d:'חוסך 20% מחשבון המים'},{id:'edu',n:'תוכנית חינוכית לבתי ספר',c:25,p:'5.1.2'},{id:'innov',n:'ריצוף מחלחל חדשני',c:40,p:'5.2.1'},{id:'emerg',n:'תוכנית חירום: שריפה, הצפה, חום',c:30,p:'5.3.1'},{id:'comp',n:'שיקום מפגע סביבתי סמוך',c:60,p:'5.4.1'}];
+
+// ---------- templates ----------
+const rect=(at,x0,x1,z0,z1,f)=>{for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)f(at(x,z),x,z)};
+const TPL=[
+{id:'wadi',n:'פארק הנחל',d:'תעלת ניקוז מבוטנת, בית משאבה ישן וחניון נטוש בלב שכונת מגורים.',
+ her:'בית המשאבה הישן',reuse:'להסב לבית קפה ומרכז קהילתי',herPraise:'הקפה בבית המשאבה מעולה',rare:'כתם אירוסים נדירים',brown:'חניון נטוש: קרקע מופרת',fert:'קרקע חקלאית פורייה',canal:'תעלת ניקוז מבוטנת',
+ houses:[[4,0],[11,0],[17,0]],dest:[[0,7,'תחנת האוטובוס'],[19,6,'בית הספר']],bus:true,k:1,noise:'south',
+ wishes:[{n:'צל בשבילים',ok:m=>m.shade>=.55&&m.peopleN>=8},{n:'גינה קהילתית',ok:m=>m.cnt.garden>=2},{n:'מקום משחק לילדים',ok:m=>m.cnt.play>=1},{n:'שביל רציף לתחנה ולבית הספר',ok:m=>m.conn>=.85}],
+ gen(at){const sx=z=>Math.round(9+2*Math.sin(z*.55+.4));
+  for(let z=0;z<H;z++){const a=sx(z),b=z?sx(z-1):a;for(let x=Math.min(a,b);x<=Math.max(a,b);x++)at(x,z).t='canal'}
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z);if(c.t!=='grass')continue;for(let d=-2;d<=2;d++){const xx=x+d;if(xx>=0&&xx<W&&at(xx,z).t==='canal')c.fl=1}}
+  rect(at,1,5,1,4,c=>{if(c.t==='grass'&&!c.fl)c.t='fert'});rect(at,15,19,9,13,c=>c.t='brown');rect(at,15,16,2,3,c=>c.t='her');rect(at,1,2,9,11,c=>c.t='rare');
+  return [[2,6],[5,1],[13,4],[13,7],[12,11],[4,12],[18,6],[6,8],[17,1],[7,3],[1,0],[12,13],[10,12],[0,3],[3,8],[8,11],[14,12],[19,4]]}},
+{id:'square',n:'כיכר העיר',d:'מגרש חניה לוהט במרכז העיר, קולנוע ישן סגור, ונחל שנקבר מתחת לאספלט.',
+ her:'בית הקולנוע הישן',reuse:'להסב למרכז תרבות ובית קפה',herPraise:'הסרט בקולנוע המשוחזר היה מושלם',rare:'שריד צמחיית חולות',brown:'אספלט: אי חום עירוני',canal:'נחל קבור מתחת לאספלט',
+ houses:[[5,0],[14,0],[19,9]],dest:[[0,4,'תחנת הרכבת הקלה'],[12,13,'השוק']],bus:true,k:1.5,noise:'ring',
+ wishes:[{n:'צל, הרבה צל',ok:m=>m.shade>=.65&&m.peopleN>=8},{n:'מים להתקרר',ok:m=>m.cnt.fount+m.cnt.tap>=2},{n:'מקום לשוק ולמפגשים',ok:m=>m.cnt.plaza>=2},{n:'ספסלים לאורך הדרך',ok:m=>m.benchWalk>=6}],
+ gen(at){for(let i=0;i<N;i++)at(i%W,(i/W)|0).t='brown';
+  const zs=x=>Math.round(11.5-x*.35);
+  for(let x=0;x<W;x++){const a=zs(x),b=x?zs(x-1):a;for(let z=Math.min(a,b);z<=Math.max(a,b);z++)at(x,z).t='pipe'}
+  for(let z=1;z<=12;z++){const c=at(0,z);if(c.t!=='pipe')c.t='grass'}for(let x=1;x<W;x++){const c=at(x,13);if(c.t!=='pipe')c.t='grass'}
+  for(let z=0;z<H;z++)for(let x=11;x<W;x++){let near=false;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=x+a,zz=z+b;if(xx>=0&&zz>=0&&xx<W&&zz<H&&at(xx,zz).t==='pipe')near=true}if(near&&at(x,z).t!=='pipe')at(x,z).fl=1}
+  rect(at,15,19,10,13,c=>{if(c.t!=='pipe')c.fl=1});rect(at,8,10,0,1,c=>c.t='her');rect(at,17,18,1,2,c=>c.t='rare');
+  const t=[];for(let z=2;z<=12;z+=2)t.push([0,z]);for(let x=1;x<W;x+=3)t.push([x,13]);t.push([6,6],[3,3]);return t}},
+{id:'edge',n:'פארק היער',d:'שולי שכונה חדשה, בין טרסות חקלאיות ליער אורנים. ואדי טבעי, אתר פסולת פיראטי, ואין תחבורה ציבורית.',
+ her:'בור המים והטרסות העתיקות',reuse:'לשקם כמצפור ומקום מפגש',herPraise:'מהמצפור רואים עד הים',rare:'כתם רקפות וכלניות',brown:'אתר פסולת פיראטי',fert:'טרסות חקלאיות',canal:'קטע נחל בצינור, מתחת לדרך עפר',
+ houses:[[3,0],[12,0],[16,0]],dest:[[9,13,'השביל ליער'],[19,7,'המרכז המסחרי']],bus:false,k:.8,noise:'none',
+ wishes:[{n:'תחנת אוטובוס',ok:m=>m.cnt.busstop>=1},{n:'שביל מהשכונה ליער',ok:m=>m.conn>=.6},{n:'מקום משחק לילדים',ok:m=>m.cnt.play>=1},{n:'לשמור על הטבע',ok:m=>m.rareOk&&m.cut===0}],
+ gen(at){const sz=x=>Math.round(8+1.6*Math.sin(x*.42+1));
+  for(let x=0;x<W;x++){const a=sz(x),b=x?sz(x-1):a;for(let z=Math.min(a,b);z<=Math.max(a,b);z++)at(x,z).t=x>=12&&x<=14?'canal':'stream'}
+  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const c=at(x,z);if(c.t!=='grass')continue;for(let d=-1;d<=1;d++){const zz=z+d;if(zz>=0&&zz<H&&['stream','canal'].includes(at(x,zz).t))c.fl=1}}
+  rect(at,1,6,1,4,c=>{if(c.t==='grass'&&!c.fl)c.t='fert'});rect(at,14,18,10,13,c=>{if(c.t==='grass')c.t='brown'});rect(at,9,10,2,3,c=>c.t='her');rect(at,3,5,11,12,c=>{c.t='rare';c.fl=0});
+  return [[1,6],[3,5],[6,6],[8,4],[12,3],[14,5],[17,4],[18,8],[2,12],[7,12],[11,11],[13,12],[19,2],[0,10],[6,10],[16,7],[8,1],[1,13]]}}];
+const TP=()=>TPL.find(t=>t.id===S.tpl)||TPL[0];
+
+// ---------- state ----------
+function fresh(tpl){
+ const g=[];for(let i=0;i<N;i++)g.push({t:'grass',i:null,o:null,tr:0,fl:0});
+ const at=(x,z)=>g[z*W+x],T=TPL.find(t=>t.id===tpl)||TPL[0];
+ T.gen(at).forEach(([x,z])=>{const c=at(x,z);if(['grass','fert'].includes(c.t))c.tr=1});
+ return {v:3,tpl:T.id,phase:1,max:1,tool:'path',cat:'infra',tab:'build',hires:{},vision:[],mats:{},her:'keep',ev:{},ops:{},exc:{},g,cash:B0,t:0,mDone:-1,speed:1,sat:50,gTot:0,gm:1,stag:0,best:null,vis:0,issues:{},done:{},log:[],flags:{},acc:{grant:0,inc:0,water:0,maint:0,ops:0,repair:0,exc:0},drought:false,over:false};
+}
+let S;
+function damaged(){const d=new Set();if(S.ev.fence===0){let k=0;for(let i=0;i<N&&k<2;i++)if(S.g[i].tr===1){d.add(i);k++}}return d}
+const refund=c=>S.phase<4?c:Math.round(c*.3);
+function pay(c,quiet){if(c>S.cash+1e-9){if(!quiet)toast('אין מספיק תקציב');return false}S.cash-=c;return true}
+const isAnchor=(c,i)=>!!c.o&&(c.oa===undefined||c.oa===i);
+function foot(i){const c=S.g[i];if(!c.o)return[];const a=c.oa===undefined?i:c.oa,sz=TL[c.o].sz||1,r=[];for(let b=0;b<sz;b++)for(let k=0;k<sz;k++)r.push(a+b*W+k);return r}
+function fp(i,sz){const x=i%W,z=(i/W)|0;if(x+sz>W||z+sz>H)return null;const r=[];for(let b=0;b<sz;b++)for(let k=0;k<sz;k++)r.push(i+b*W+k);return r}
+
+function metrics(){
+ const g=S.g,T=TP(),dm=damaged(),m={cnt:{}};TOOLS.forEach(t=>m.cnt[t.id]=0);
+ const G=c=>c.dm&&HARDG.has(c.i)?null:c.i,O=c=>c.dm&&c.o&&!TREES.has(c.o)?null:c.o;
+ const any=(c,s)=>s.has(G(c))||s.has(O(c)),live=i=>g[i].tr===1&&!dm.has(i);
+ const nb=(i,f)=>{const x=i%W,z=(i/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const xx=x+a,zz=z+b;if(xx>=0&&zz>=0&&xx<W&&zz<H&&f(g[zz*W+xx],zz*W+xx))return true}return false};
+ const n4=(i,f)=>{const x=i%W,z=(i/W)|0;return D4.some(([a,b])=>{const xx=x+a,zz=z+b;return xx>=0&&zz>=0&&xx<W&&zz<H&&f(g[zz*W+xx],zz*W+xx)})};
+ Object.assign(m,{canal:0,rest:0,flN:0,floodHard:0,fertN:0,fertBad:0,fertProd:0,hard:0,hardBrown:0,wetFlood:0,rainFlood:0,wetStream:0,rareN:0,rareBad:0,bare:0,pipe:0,ash:0,broken:0,soil:0,hardCells:0});
+ let init=0,ex=0;
+ g.forEach((c,i)=>{const gr=G(c),ob=O(c);
+  if(gr)m.cnt[gr]++;if(ob&&isAnchor(c,i))m.cnt[ob]++;
+  if(c.tr)init++;if(live(i))ex++;
+  if(c.t==='canal'||c.t==='pipe')m.canal++;if(c.t==='stream')m.rest++;
+  const cover=c.i||(c.o&&HARDO.has(c.o));
+  if(c.t==='pipe'&&!cover&&!c.clr)m.pipe++;
+  const h=HARDG.has(gr)||HARDO.has(ob);if(h){m.hard++;if(c.t==='brown'||c.t==='pipe')m.hardBrown++}
+  m.hardCells+=HARDG.has(c.i)?1:HARDO.has(c.o)?(['play','fitness'].includes(c.o)?.5:1):0;
+  if(c.fl){m.flN++;if(h)m.floodHard++;if(gr==='wet')m.wetFlood++;if(gr==='rain')m.rainFlood++}
+  if(c.t==='fert'){m.fertN++;if(h||gr==='lawn')m.fertBad++;if(gr==='garden'||ob==='fruit')m.fertProd++}
+  if(c.t==='rare'){m.rareN++;if(c.clr||(c.i&&!['meadow','shrub'].includes(c.i))||(c.o&&!['sign','bench'].includes(c.o)))m.rareBad++}
+  if(gr==='wet'&&n4(i,d=>d.t==='stream'))m.wetStream++;
+  if(c.t==='brown'&&!cover&&!c.clr)m.bare++;
+  if(c.clr&&!c.i&&!TREES.has(c.o)&&!c.tr&&!WATER(c.t))m.soil++;
+  if(c.ash)m.ash++;if(c.dm)m.broken++;
+ });
+ m.exist=ex;m.cut=init-ex;m.rareOk=!m.rareBad;m.trees=m.cnt.oak+m.cnt.fruit+m.cnt.palm+m.cnt.pine;
+ const sN=m.canal+m.rest;m.rf=sN?m.rest/sN:0;m.streamFull=sN>0&&!m.canal;
+ m.pf=1-(m.hardCells+.7*m.cnt.bike+.8*(m.bare+m.pipe))/N;
+ m.bareF=(m.bare+m.pipe)/N;
+ const shady=(c,i)=>SHADERS.has(O(c))||live(i);
+ let pn=0,sh=0;g.forEach((c,i)=>{if(any(c,PEOPLE)){pn++;if(shady(c,i)||nb(i,shady))sh++}});m.peopleN=pn;m.shade=pn?sh/pn:0;
+ const walk=c=>c&&WALK.has(G(c));
+ const reach=s0=>{const seen=new Uint8Array(N),q=[s0];seen[s0]=1;while(q.length){const i=q.pop(),x=i%W,z=(i/W)|0;for(const[a,b]of D4){const xx=x+a,zz=z+b;if(xx<0||zz<0||xx>=W||zz>=H)continue;const j=zz*W+xx;if(!seen[j]&&walk(g[j])){seen[j]=1;q.push(j)}}}return seen};
+ const dests=T.dest.map(d=>({i:d[1]*W+d[0],strict:1}));
+ if(!T.bus){const b=g.findIndex(c=>O(c)==='busstop');dests.push(b>=0?{i:b,strict:0}:null)}
+ let cn=0;m.herLinked=false;
+ T.houses.forEach(([x,z])=>{const s0=z*W+x;if(!walk(g[s0]))return;const s=reach(s0);
+  dests.forEach(d=>{if(d&&(s[d.i]||(!d.strict&&n4(d.i,(c,j)=>s[j]))))cn++});
+  g.forEach((c,i)=>{if(s[i]&&n4(i,d=>d.t==='her'))m.herLinked=true})});
+ m.conn=cn/(T.houses.length*dests.length);
+ m.hab=[m.cnt.oak+ex>=6,m.cnt.meadow>=6,m.cnt.shrub>=4,m.cnt.wet>=1,m.rest>=4,m.cnt.rain>=3,m.cnt.garden+m.cnt.fruit>=3,m.rareOk&&m.rareN>0].filter(Boolean).length;
+ const green=(c,i)=>{const gr=G(c);return TREES.has(O(c))||['meadow','shrub','wet','rain','mound'].includes(gr)||c.t==='stream'||(!gr&&(live(i)||(c.t==='rare'&&!c.clr)))};
+ let gc=0;g.forEach((c,i)=>green(c,i)&&gc++);m.greenF=gc/N;
+ const corr=(starts,goal)=>{const seen=new Uint8Array(N),q=[];starts.forEach(i=>{if(green(g[i],i)){seen[i]=1;q.push(i)}});
+  while(q.length){const i=q.pop(),x=i%W,z=(i/W)|0;if(goal(x,z))return true;for(const[a,b]of D4){const xx=x+a,zz=z+b;if(xx<0||zz<0||xx>=W||zz>=H)continue;const j=zz*W+xx;if(!seen[j]&&green(g[j],j)){seen[j]=1;q.push(j)}}}return false};
+ m.corrWE=corr([...Array(H)].map((_,z)=>z*W),x=>x===W-1);m.corrNS=corr([...Array(W)].map((_,x)=>x),(x,z)=>z===H-1);
+ Object.assign(m,{lampSens:0,lampPath:0,lampHouse:0,benchView:0,benchWalk:0,rainVis:0,signNat:0,signWater:0,pathNat:0,playWalk:0,southBuf:0,northDry:0,northBuf:0,walkN:0,hideOk:0,amphNear:0,dogPlay:0,kioskBins:0});
+ const wetish=c=>c.t==='stream'||G(c)==='wet'||c.t==='rare';
+ const natural=(c,i)=>wetish(c)||['meadow','shrub','flowers'].includes(G(c))||TREES.has(O(c))||live(i);
+ const walkOrOn=(c,i)=>walk(c)||n4(i,walk);
+ g.forEach((c,i)=>{const gr=G(c),ob=O(c),x=i%W,z=(i/W)|0;
+  if(ob==='lamp'){if(wetish(c)||nb(i,wetish))m.lampSens++;if(walkOrOn(c,i))m.lampPath++;if(z<=1)m.lampHouse++}
+  if(ob==='bench'||ob==='picnic'){if(live(i)||nb(i,natural))m.benchView++;if(walkOrOn(c,i))m.benchWalk++}
+  if((gr==='rain'||gr==='wet')&&n4(i,walk))m.rainVis++;
+  if(ob==='sign'){if(nb(i,natural))m.signNat++;if(nb(i,d=>d.t==='stream'||['wet','rain'].includes(G(d))))m.signWater=1}
+  if(walk(c)){m.walkN++;if(WATER(c.t)||n4(i,d=>d.t==='stream'||G(d)==='wet'))m.pathNat++}
+  if(ob==='play'&&n4(i,walk))m.playWalk=1;
+  if(ob==='hide'&&nb(i,d=>d.t==='stream'||G(d)==='wet'))m.hideOk++;
+  if(ob==='amph'&&isAnchor(c,i)&&(z<=1||(T.id==='square'&&x>=W-4)))m.amphNear++;
+  if(gr==='dog'&&nb(i,d=>O(d)==='play'))m.dogPlay++;
+  if((ob==='kiosk'||ob==='cart')&&nb(i,d=>O(d)==='bins'))m.kioskBins++;
+  const tree=TREES.has(ob)||live(i);
+  if(T.noise==='south'&&z>=H-2&&tree)m.southBuf++;
+  if(T.noise==='ring'&&(x===0||z===H-1||x===W-1||z===0)&&tree)m.southBuf++;
+  if((z<=1&&gr==='meadow')||(z<=2&&ob==='pine'))m.northDry++;
+  if(z===0&&(['garden','lawn','path','paved','plaza','bike','flowers'].includes(gr)||['play','fount'].includes(ob)))m.northBuf++;
+ });
+ m.uses=['cart','picnic','play','plaza','garden','bench','art','bins','sign','solar','lawn','fitness','amph','dog','kiosk','hide','fount','tap','mound','bike'].filter(k=>m.cnt[k]).length;
+ const C=m.cnt;
+ m.bio=(C.oak*3+C.pine*3+C.fruit*2+C.palm*1.5+ex*4+C.wet*2+C.meadow*1.5+C.shrub*2+C.garden*1.5+C.rain*2+C.lawn+C.flowers+C.mound*.8+m.rest*1.5)/N;
+ const k=(S.mats.recycled?.8:1)*(S.mats.local?.85:1);
+ const em=(C.paved*1.5+C.plaza*1.5+C.park*3+C.play*4+C.solar+C.amph*6+C.kiosk*2+C.bike+C.busstop+C.bridge)*k+(S.her==='demolish'?15:0)+(S.ev.earth===0?10:0);
+ m.carbon=(C.oak*2.5+C.pine*2+C.fruit*1.2+C.palm*.8+ex*4+C.wet+C.meadow*.5+C.shrub*.8+C.rain*.5+C.solar*4)/Math.max(1,em);
+ m.team=TEAM.filter(t=>S.hires[t.id]).length;
+ m.goalsMet=S.vision.filter(id=>VISION.find(v=>v.id===id).ok(m,S)).length;
+ m.wishesMet=T.wishes.filter(w=>w.ok(m,S)).length;
+ return m;
+}
+const lv=(v,t)=>t.filter(x=>v>=x).length;
+const E=(S,k,a)=>S.ev[k]===undefined?0:a[S.ev[k]];
+const cap=(l,c)=>Math.max(0,Math.min(c,l));
+const P=[
+['1.1.1','פיתוח קרקעות מופרות',m=>m.hard?lv(m.hardBrown/m.hard,[.3,.55,.8,.95]):null,'רחבות, מתקנים וחניה רק על הקרקע המופרת'],
+['1.1.2','קרקע עידית וקרקעות חקלאיות',m=>!m.fertN?null:m.fertBad>2?0:m.fertBad?1:m.fertProd>=6?4:m.fertProd>=2?3:2,'אל תרצפו את הקרקע הפורייה, ועבדו אותה: גינה קהילתית ועצי פרי'],
+['1.1.3','ערוצי זרימה',m=>m.canal+m.rest===0?null:m.streamFull&&m.wetStream?4:Math.min(3,lv(m.rf,[.15,.4,.8,1])),'שקמו את הנחל לכל אורכו, עם בריכת חורף לצידו'],
+['1.1.4','פשטי הצפה',m=>!m.flN?null:m.floodHard>4?0:m.floodHard>1?1:m.floodHard?2:m.wetFlood+m.rainFlood>=5?4:m.wetFlood+m.rainFlood>=2?3:2,S=>S.hires.hydro?'בלי מבנים ומשטחים קשים בפשט ההצפה הכחלחל':'גייסו הידרולוג כדי לראות את פשט ההצפה'],
+['1.1.5','שטחי הצפה בתחום המיזם',m=>m.cnt.wet>=5?4:m.cnt.wet>=3?3:m.cnt.wet?2:m.floodHard?0:1,'בריכות חורף הופכות שיטפון לבית גידול'],
+['1.1.6','חוסן תכנוני',(m,S)=>lv((S.hires.hydro?1:0)+(m.floodHard?0:1)+(m.shade>=.55?1:0)+(m.northDry?0:1)+(m.cnt.rain>=5?1:0)+(S.exc.emerg?1:0),[2,3,5,6]),'צל, ויסות נגר, חיץ מפני שריפה ותוכנית חירום'],
+['1.1.7','פרוגרמה בת-קיימה',(m,S)=>S.vision.length<3?0:[1,1,2,3][m.goalsMet]+(m.goalsMet===3&&m.wishesMet===4?1:0),'3 יעדי חזון שהושגו, וגם משאלות התושבים'],
+['1.2.1','הנהגה מובילה ומחויבת לקיימות',(m,S)=>S.vision.length<3?0:[1,1,2,3][m.goalsMet]+(m.goalsMet===3&&m.team>=4&&S.sat>=70?1:0),'חזון שהושג, צוות רחב ותושבים מרוצים'],
+['1.2.2','צוות רב-תחומי',m=>lv(m.team,[2,3,4,5]),'גייסו יועצים מתחומים שונים כבר בהתחלה'],
+['1.3.1','סקר האתר וסביבתו',(m,S)=>{const n=(S.hires.eco?1:0)+(S.hires.hydro?1:0);return n===2?(m.rareOk?(S.ops.monitor?4:3):2):n},'אקולוגית והידרולוג, והמשך ניטור'],
+['1.3.2','שקיפות ושיתוף ציבור',(m,S)=>S.hires.comm?Math.max(0,[1,1,2,3,4][m.wishesMet]-(openBad()>=2?1:0)):0,'מנחת שיתוף ציבור, מילוי משאלות התושבים, ומענה לתלונות'],
+['2.1.1','ניהול משאבי המים',m=>{const th=m.cnt.lawn+m.cnt.flowers+m.cnt.fount*1.5+m.cnt.fruit*.3;return th>20?0:lv(m.cnt.rain+2*m.cnt.wet-th/2,[2,6,12,18])},'פחות מדשאות ופרחים צמאים, יותר קליטת נגר'],
+['2.1.2','פתרונות מבוססי טבע לוויסות נגר',m=>{const l=lv(m.cnt.rain+m.cnt.wet,[2,5,9,14]);return m.pf<.7?Math.min(l,1):m.pf<.85?Math.min(l,2):l},'גינות גשם ובריכות חורף, ופחות משטחים אטומים'],
+['2.1.3','שימוש מושכל במשאבי מים בלתי נגישים',m=>m.canal+m.rest===0?null:m.rf===0?0:m.rf<.5?1:m.rf<1?2:m.wetStream>=3?4:m.wetStream?3:2,'נחל רציף ובריכות חורף צמודות אליו'],
+['2.1.4','שימור וטיפוח בתי גידול מימיים',m=>cap((m.rf>=.5?2:m.rf>0?1:0)+(m.cnt.wet>=3?1:0)+(m.cnt.wet&&m.streamFull&&m.hideOk?1:0)-(m.lampSens?1:0),4),'נחל ובריכות, מסתור צפרות, ובלי פנסים לידם'],
+['2.1.5','אלמנטים מעוצבים לניהול הנגר',m=>lv(m.rainVis+(m.signWater?2:0),[2,4,7,10]),'גינות גשם צמודות לשבילים ושלט שמסביר אותן'],
+['2.2.1','ניהול עבודות עפר',(m,S)=>S.ev.earth?Math.min(4,[0,2,3][S.ev.earth]+(m.cnt.mound?1:0)):0,'לעצב את עודפי העפר כגבעות נוף'],
+['2.2.2','קרקע עליונה ומניעת סחיפה',(m,S)=>Math.max(0,(m.soil>12?-1:0)+Math.min(4,E(S,'earth',[0,1,2])+(m.cnt.meadow+m.cnt.shrub>=15?1:0)+(m.cnt.meadow+m.cnt.shrub>=30?1:0))),'שמרו את הקרקע העליונה, וכסו בצמחייה כל אדמה שהדחפור חשף'],
+['2.2.3','שימור צמחייה וערכי טבע ונוף',(m,S)=>{const l=m.cut===0?(S.hires.eco&&S.ops.monitor?4:3):m.cut<=1?2:m.cut<=3?1:0;return m.rareOk?l:Math.min(l,1)},S=>S.hires.eco?'אל תכרתו עצים ותיקים ואל תפגעו בכתם הרגיש':'אל תכרתו עצים ותיקים. ויש עוד משהו שרק אקולוגית תמצא'],
+['2.2.4','בתי גידול עשירים ומגוונים',m=>lv(m.hab,[3,4,6,8]),'עצים מקומיים, בר, שיחים, מים וגינות'],
+['2.2.5','רציפות אקולוגית',m=>{const c=(m.corrWE?1:0)+(m.corrNS?1:0)+(m.streamFull?1:0);return c>=3?4:c===2?3:c===1?2:m.greenF>.2?1:0},'רצועות ירוקות רציפות לרוחב ולאורך, ונחל שלם'],
+['2.2.6','הבטחת מלאי צמחייה',(m,S)=>S.hires.arbor?(m.trees>=20?4:3):m.trees?1:0,'אגרונומית מזמינה שתילים מראש'],
+['2.2.7','שלד עצים ויער עירוני',m=>lv(m.trees+m.exist,[12,24,40,60]),'עוד עצים, במיוחד לאורך שבילים'],
+['2.2.8','עיצוב מיקרו-אקלים ממותן',m=>{if(m.peopleN<8)return 0;const l=lv(m.shade,[.3,.5,.7,.88]);return m.bareF>.3?Math.min(l,1):l},'צל מעל שבילים ומתקנים, ופחות אספלט חשוף'],
+['2.2.9','ביומסה צמחית מיטבית',m=>lv(m.bio,[.4,.75,1.1,1.5]),'עצים ובתי גידול לחים מוסיפים הכי הרבה ביומסה'],
+['2.2.10','הפחתת הסיכון לשריפות הרסניות',m=>m.northDry>3?0:m.northDry?1:m.northBuf>=14?4:m.northBuf>=8?3:2,'רצועה מושקית לאורך הבתים, בלי בר ואורנים צמודים'],
+['2.3.1','הערכת פליטות פחמן במחזור החיים',(m,S)=>{const l=lv(m.carbon,[.7,1.3,2.2,3.5]);return S.hires.energy?l:Math.min(l,2)},'מהנדס אנרגיה מחשב LCA. עצים מאזנים משטחים קשים'],
+['2.3.2','חומרים ממוחזרים או בתקינה ירוקה',(m,S)=>S.mats.recycled?2+(S.mats.local?1:0)+(S.mats.safe?1:0):0,'חומרים ממוחזרים, מקומיים ובטוחים'],
+['2.3.3','שילוב מבנים ומרכיבי פיתוח קיימים',(m,S)=>({reuse:m.herLinked?4:3,keep:1,demolish:0})[S.her],'הסבו את המבנה הקיים וחברו אליו שביל'],
+['2.3.4','שימוש חוזר בחומרים מהאתר',(m,S)=>S.ev.rubble===1?(m.cnt.art?4:3):0,'גרסו את ההריסות לשבילים ולפסלים'],
+['2.3.5','חומרים וספקים מקומיים',(m,S)=>S.mats.local?Math.min(4,2+(S.mats.recycled?1:0)+(S.ops.durable?1:0)):0,'ספקים ברדיוס 50 ק"מ ופרטים עמידים'],
+['2.3.6','שימוש בחומרים בטוחים',(m,S)=>S.mats.safe?2+(S.ops.nochem?1:0)+(S.ops.nochem&&S.ops.waste?1:0):0,'חומרים ללא רעלים, ובלי ריסוס'],
+['2.3.7','ייעול אנרגטי',(m,S)=>!m.cnt.lamp&&!m.cnt.solar?null:S.hires.energy?(S.exc.sensors?4:3):1,'תאורה חכמה עם עמעום ובקרה'],
+['2.3.8','אנרגיה מתחדשת',m=>lv(m.cnt.solar,[1,3,5,8]),'פרגולות סולאריות מעל רחבות ושבילים'],
+['2.3.9','זיהום אור',(m,S)=>!m.cnt.lamp?null:m.lampSens>2?0:m.lampSens||m.lampHouse?1:S.hires.energy?(m.lampPath===m.cnt.lamp?4:3):2,'פנסים חמים, רק לאורך שבילים, רחוק מהמים ומהחלונות'],
+['2.4.1','טבע עירוני במרחב הבנוי',m=>lv(m.pathNat+2*m.signNat+3*m.hideOk,[2,5,9,14]),'שבילים אל המים, שלטים ומסתור צפרות'],
+['2.4.2','עיצוב חללים רב-תכליתיים',m=>lv(m.uses,[3,6,9,12]),'גוונו: משחק, כושר, רחבה, גינה, ישיבה, אמנות'],
+['2.4.3','העצמת קהילות מקומיות',(m,S)=>lv((m.cnt.garden?1:0)+(m.cnt.bins?1:0)+(S.her==='reuse'?1:0)+(S.hires.comm?1:0)+(m.cnt.plaza+m.cnt.amph?1:0)+(m.cnt.kiosk+m.cnt.cart?1:0),[2,3,5,6]),'גינה, רחבה, קיוסק ומבנה קהילתי'],
+['2.4.4','נוף, תרבות וזהות מקומית',(m,S)=>lv((S.her==='reuse'?2:S.her==='keep'?1:0)+(m.rf>=.5?1:0)+(S.mats.local?1:0)+(m.cnt.sign?1:0)+(m.cnt.oak+m.cnt.palm>=8?1:0),[2,3,5,6]),'מורשת, נחל, חומר מקומי ועצים מקומיים'],
+['2.4.5','אסתטיקה, אמנות ותרבות ברוח המקום',m=>lv(Math.min(m.cnt.art,2)*2+(m.benchView>=4?1:0)+(m.uses>=7?1:0)+(m.cnt.flowers>=3?1:0)+(m.cnt.amph?1:0),[2,3,5,7]),'אמנות, פרחים, במה ומבטים יפים'],
+['2.4.6','קישוריות וקריאות המרחב',m=>{const l=lv(m.conn,[.25,.5,.85,1]);return !TP().bus&&!m.cnt.busstop?Math.min(l,2):l},'חברו כל כניסה לכל יעד'],
+['2.4.7','עיצוב מכיל ושוויוני (נגישות)',m=>m.conn===0?0:lv(m.benchWalk+(m.conn>=1?2:0)+(m.playWalk?1:0)+(m.cnt.tap?1:0),[2,4,7,10]),'מסלול רציף, ספסלי מנוחה, ברזייה ומתקן צמוד לשביל'],
+['2.4.8','גינון יצרני',m=>lv(m.cnt.garden+m.cnt.fruit/2,[1,4,8,12]),'ערוגות קהילתיות ועצי פרי'],
+['2.4.9','עידוד הליכתיות ופעילות גופנית',m=>Math.max(0,lv(m.walkN+m.cnt.fitness*3,[14,26,40,56])-(m.walkN&&!m.lampPath?1:0)),'רשת שבילים ארוכה ומוארת, ופינת כושר'],
+['2.4.10','תכנון המעודד רוגע ורווחה נפשית',m=>lv(m.benchView+m.hideOk,[2,4,7,10]),'ספסלים מול מים, עצים ופריחה'],
+['2.4.11','זיהום רעש',m=>{const T=TP();if(T.noise==='none')return m.amphNear?1:null;return Math.max(0,lv(m.southBuf,T.noise==='ring'?[6,12,20,30]:[5,10,16,24])-(m.amphNear?1:0))},'חגורת עצים מול הכביש, ואמפי רחוק מהבתים'],
+['3.1.1','מבנה ארגוני ונוהלי עבודה',(m,S)=>E(S,'org',[0,3,4]),'ממונה סביבה ותושבים בצוות הביצוע'],
+['3.2.1','ניהול אתר הבנייה',(m,S)=>E(S,'fence',[0,S.hires.arbor?4:3]),'גדרו את העצים והאזורים הרגישים'],
+['3.2.2','ניהול צירי תנועה',(m,S)=>E(S,'trucks',[0,3,4]),'משאיות מהכביש הראשי, לא דרך השכונה'],
+['3.2.3','ניהול עבודות עפר בביצוע',(m,S)=>E(S,'earth',[0,3,4]),'להשתמש בעפר באתר במקום להטמין'],
+['3.2.4','התחשבות בסביבה בזמן הביצוע',(m,S)=>E(S,'quiet',[0,3,4]),'שעות שקטות ועדכון לשכונה'],
+['3.2.5','הסרת מפגעים, ניקיון ושיקום',(m,S)=>E(S,'restore',[0,3,4]),'לשקם את מה שנפגע מחוץ לאתר'],
+['3.2.6','טיפול בצמחייה פולשנית',(m,S)=>E(S,'invasive',[0,2,S.hires.eco?4:3]),'עקירה וניטור לאורך זמן'],
+['4.1.1','תחזוקת צמחייה',(m,S)=>S.ops.plan?(S.hires.arbor?4:3):0,'תוכנית תחזוקה שנתית פעילה'],
+['4.1.2','מצעים בריאים, צמצום הדברה ודישון',(m,S)=>S.ops.nochem?(S.ops.waste?4:3):0,'הדברה ביולוגית וקומפוסט'],
+['4.2.1','תחזוקת אלמנטים דוממים',(m,S)=>S.ops.durable?(S.mats.local&&!m.broken?4:3):0,'פרטים עמידים, ובלי מתקנים שבורים'],
+['4.2.2','ניהול פסולת',(m,S)=>(m.cnt.bins?2:0)+(S.ops.waste?1:0)+(m.cnt.bins&&S.ops.waste&&S.mats.recycled?1:0),'עמדת מיחזור וקומפוסט גזם'],
+['4.3.1','ניטור ותחזוקת תהליכים אקולוגיים',(m,S)=>S.ops.monitor?(S.hires.eco?4:3):0,'ניטור אקולוגי שנתי'],
+['5.1.1','מדידה ומעקב',(m,S)=>S.exc.sensors?(S.ops.plan?4:3):0,'חיישנים, ותוכנית תחזוקה שמגיבה להם'],
+['5.1.2','חינוך לקיימות ושיתוף ידע',(m,S)=>S.exc.edu?(m.cnt.sign>=3&&m.hideOk?4:3):m.cnt.sign?1:0,'תוכנית לבתי ספר, שלטים ומסתור צפרות'],
+['5.2.1','חומרים וטכנולוגיות מתקדמות',(m,S)=>S.exc.innov?(m.cnt.solar?4:3):m.cnt.solar?1:0,'ריצוף מחלחל חדשני ופרגולות סולאריות'],
+['5.2.2','ערים חכמות',(m,S)=>(S.exc.sensors?2:0)+(S.hires.energy?1:0)+(m.cnt.solar?1:0),'חיישנים, תאורה חכמה ואנרגיה סולארית'],
+['5.3.1','היערכות לאירועי קיצון',(m,S)=>(S.exc.emerg?2:0)+(m.floodHard?0:1)+(m.northDry?0:1),'תוכנית חירום, פשט הצפה פנוי וחיץ שריפה'],
+['5.4.1','פיצוי סביבתי',(m,S)=>S.exc.comp?(S.hires.comm?4:3):0,'שיקום מפגע סביבתי מחוץ לאתר']];
+const grantOf=p=>Math.round(30+120*Math.min(p,10/6)+[0,0,0,30,60][lvlOf(p)]);
+const openBad=()=>S.phase>=4?ISS.filter(x=>x.k==='bad'&&S.issues[x.id]!==undefined).length:0;
+const sumUp=rs=>{const rel=rs.filter(r=>r.l!==null),pts=rel.reduce((a,r)=>a+PTS[r.l],0);return{rs,pts,n:rel.length,pct:rel.length?pts/(rel.length*6):0}};
+const lvlOf=p=>p>=10/6-1e-9?4:p>=1?3:p>=1/3?2:p>=1/6?1:0;
+function evaluate(){
+ const m=metrics(),rows=P.map(([id,n,f,h])=>({id,n,l:f(m,S),h:typeof h==='function'?h(S):h}));
+ return{m,rows,tot:sumUp(rows),ch:CH.map((_,c)=>sumUp(rows.filter(r=>r.id[0]===String(c+1)))),sub:['2.1.','2.2.','2.3.','2.4.'].map(p=>sumUp(rows.filter(r=>r.id.startsWith(p))))};
+}
+
+// ---------- residents: requests and complaints ----------
+const ISS=[
+{id:'bus',k:'req',t:'תביאו תחנת אוטובוס לפארק!',p:['2.4.6','2.4.7'],sol:['תחנת אוטובוס על משבצת בשולי המגרש','שביל רציף מהתחנה אל כניסות השכונה'],on:m=>!TP().bus,ok:m=>m.cnt.busstop>0},
+{id:'dog',k:'req',t:'איפה הכלבים ישחקו?',p:['2.4.2','2.4.3'],sol:['גינת כלבים מגודרת של כמה משבצות','רחוק מגן המשחקים','ברזייה לידה'],on:(m,c)=>c.y>=1,ok:m=>m.cnt.dog>0},
+{id:'tap',k:'req',t:'אין איפה למלא מים!',p:['2.4.7','2.2.8'],sol:['ברזייה על השביל או לידו','מתזי מים ברחבה'],on:(m,c)=>c.y>=1&&c.summer,ok:m=>m.cnt.tap>0},
+{id:'fit',k:'req',t:'מתקני כושר לבוגרים?',p:['2.4.9','2.4.2'],sol:['פינת כושר צמוד לשביל','רשת שבילים ארוכה ומוארת להליכה'],on:(m,c)=>c.y>=2,ok:m=>m.cnt.fitness>0},
+{id:'stage',k:'req',t:'אין איפה לעשות הופעות',p:['2.4.3','2.4.5','2.4.11'],sol:['אמפי ובמה (2×2) רחוק מהבתים','חגורת עצים בינו לבין הבתים'],on:(m,c)=>c.y>=3,ok:m=>m.cnt.amph>0},
+{id:'parking',k:'req',t:'אין חניה למבקרים!',p:['2.4.6','1.1.1'],sol:['2 חניות על הקרקע המופרת, בשולי המגרש','או: שביל אופניים ארוך (8 משבצות) שמוריד את הביקוש','פרגולה סולארית מעל החניה מצילה ומייצרת חשמל'],on:()=>S.vis>3800,ok:m=>m.cnt.park>=2||m.cnt.bike>=8},
+{id:'heat',k:'bad',s:1,t:'חם פה! אין צל',p:['2.2.8','2.2.7','2.2.9'],sol:['עצי צל (אלון/חרוב) לאורך השבילים ובצד המתקנים','סוכות צל ופרגולות מעל רחבות ומתקנים','לפרק אספלט בדחפור ולשתול במקומו'],on:(m,c)=>c.summer&&m.peopleN>4&&(c.shadeNow<.4||(TP().id==='square'&&m.bareF>.3))},
+{id:'dark',k:'bad',s:1,t:'חשוך ומפחיד פה בערב',p:['2.4.9','2.3.9','2.3.7'],sol:['פנסים על השבילים או צמודים אליהם','לא ליד המים ולא בשתי השורות שליד הבתים','מהנדס אנרגיה: תאורה חכמה עם עמעום'],on:(m,c)=>c.winter&&m.walkN>6&&!m.lampPath},
+{id:'mosq',k:'bad',s:1,t:'יתושים מהבריכות!',p:['4.3.1','2.1.4'],sol:['ניטור אקולוגי בלשונית ניהול: דגי גמבוזיה אוכלים את הזחלים','לא לרסס: זה פוגע בבית הגידול'],on:(m,c)=>c.summer&&c.y>=1&&m.cnt.wet>=2&&!S.ops.monitor},
+{id:'lamp',k:'bad',t:'הפנס מסנוור לי לחלון',p:['2.3.9'],sol:['להזיז פנסים משתי השורות הקרובות לבתים','להשאיר פנסים רק לאורך השבילים'],on:m=>m.lampHouse>0},
+{id:'noise',k:'bad',t:'רעש מההופעות עד חצות',p:['2.4.11'],sol:['להעביר את האמפי רחוק מהבתים','חגורת עצים לבלימת רעש'],on:m=>m.amphNear>0},
+{id:'dogplay',k:'bad',t:'כלבים ליד הילדים',p:['2.4.7','2.4.2'],sol:['להרחיק את גינת הכלבים מגן המשחקים','להפריד ביניהם בצמחייה או בשביל'],on:m=>m.dogPlay>0},
+{id:'litter',k:'bad',t:'פסולת מסביב לקיוסק ולעגלת הקפה',p:['4.2.2'],sol:['פחי מיחזור צמודים לכל קיוסק ועגלת קפה','קומפוסט גזם בלשונית ניהול'],on:m=>m.cnt.kiosk+m.cnt.cart>m.kioskBins},
+{id:'lawn',k:'bad',s:1,t:'הדשא צהוב ומאובק',p:['2.1.1','4.1.1'],sol:['תוכנית תחזוקה שנתית בלשונית ניהול','להחליף מדשאות בצמחיית בר ושיחים חסכוניים'],on:m=>S.drought&&m.cnt.lawn>4&&!S.ops.plan},
+{id:'dust',k:'bad',t:'אבק! יש פה המון אדמה חשופה',p:['2.2.2','2.2.9'],sol:['לכסות את האדמה בצמחיית בר, שיחים או דשא','לשתול עצים'],on:(m,c)=>c.summer&&m.soil>12},
+{id:'broken',k:'bad',t:'מתקנים שבורים עדיין סגורים',p:['4.2.1'],sol:['תיקון בלשונית ניהול','פרטים עמידים ומלאי חלפים: פחות שחיקה בכל שנה'],on:m=>m.broken>0},
+{id:'neglect',k:'bad',t:'הפארק מוזנח, אף אחד לא מתחזק',p:['4.1.1','4.2.1'],sol:['תוכנית תחזוקה שנתית בלשונית ניהול'],on:(m,c)=>c.y>=3&&!S.ops.plan},
+{id:'ash',k:'bad',t:'השטח השרוף נראה נורא',p:['2.2.10','5.3.1'],sol:['לשתול מחדש על השטח השרוף','רצועה מושקית (גינה, דשא, שביל) ליד הבתים','תוכנית חירום בלשונית ניהול'],on:m=>m.ash>0}];
+const PN=Object.fromEntries(P.map(p=>[p[0],p[1]]));
+
+// ---------- DOM ----------
+const $=id=>document.getElementById(id);
+const panel=$('panel'),stage=$('stage'),cv=$('cv');
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
+const fmt=n=>Math.round(n).toLocaleString('he-IL'),pct=p=>Math.round(p*100)+'%';
+if(!window.THREE){$('load').textContent='מנוע התלת-ממד לא נטען. נסו לרענן את הדף.';return}
+
+// ---------- 3D ----------
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-10,10,10,-10,-100,200);
+scene.add(new THREE.HemisphereLight(0xeaf6ff,0x8a7a55,.58));
+const sun=new THREE.DirectionalLight(0xfff0d8,.55);sun.position.set(-9,18,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-21,right:21,top:21,bottom:-21,near:1,far:70});sun.shadow.bias=-.0006;scene.add(sun);
+const MC={};const MAT=(c,b)=>MC[c+(b?'b':'')]||(MC[c+(b?'b':'')]=b?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}));
+const GB=new THREE.BoxGeometry(1,1,1),GC=new THREE.CylinderGeometry(1,1,1,8),GI=new THREE.IcosahedronGeometry(1,0),GK=new THREE.ConeGeometry(1,1,7),GP=new THREE.ConeGeometry(1,1,4);
+function mk(p,geo,c,a,b,d,x,y,z,o){const me=new THREE.Mesh(geo,MAT(c,o&&o.b));me.scale.set(a,b,d);me.position.set(x,y,z);me.castShadow=!(o&&o.ns);me.receiveShadow=true;p.add(me);return me}
+const box=(p,w,h,d,c,x,y,z,o)=>mk(p,GB,c,w,h,d,x,y+h/2,z,o);
+const cyl=(p,r,h,c,x,y,z,o)=>mk(p,GC,c,r,h,r,x,y+h/2,z,o);
+const ico=(p,r,c,x,y,z,sy,o)=>mk(p,GI,c,r,r*(sy||1),r,x,y,z,o);
+const cone=(p,r,h,c,x,y,z)=>mk(p,GK,c,r,h,r,x,y+h/2,z);
+const EX=W/2,EZ=H/2,wx=x=>x-EX+.5,wz=z=>z-EZ+.5;
+const hr=(i,k)=>{let s=(i*7919+k*104729+13)%2147483647;s=s*16807%2147483647;s=s*16807%2147483647;return s/2147483647};
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// context scenery
+const ctx=new THREE.Group();scene.add(ctx);
+const movers=[];const CARC=['#d64545','#2d6cdf','#f2f2f2','#3a3f44','#e7b03b','#6aa84f'];
+const road=(x,z,w,d,c)=>box(ctx,w,.05,d,c||'#6b7176',x,-.33,z,{ns:1});
+const side=(x,z,w,d)=>box(ctx,w,.1,d,'#d7d0c0',x,-.33,z,{ns:1});
+function car(x,z,ax,v,c,len){const o=new THREE.Group();box(o,len||.75,.22,.38,c,0,0,0);box(o,(len||.75)*.55,.16,.32,'#c9d5dc',-.02,.22,0);o.position.set(x,-.28,z);if(ax==='z')o.rotation.y=Math.PI/2;ctx.add(o);movers.push({o,ax,v,lo:-26,hi:26})}
+function streets(T){
+ road(0,-EZ-.75,60,1.1);side(0,-EZ-1.65,60,.7);for(let x=-28;x<29;x+=1.6)box(ctx,.7,.01,.06,'#f2f2f2',x,-.28,-EZ-.75,{ns:1});
+ road(0,EZ+.95,60,1.5,T.id==='edge'?'#a8916a':'#5d6368');side(0,EZ+.25,60,.6);
+ if(T.id!=='edge')for(let x=-28;x<29;x+=1.4)box(ctx,.6,.01,.06,'#f2f2f2',x,-.28,EZ+.95,{ns:1});
+ road(-EX-1.75,0,1.3,60);side(-EX-.6,0,.7,H+3);road(EX+1.75,0,1.3,60);side(EX+.6,0,.7,H+3);
+ T.houses.forEach(([x,z])=>{if(z===0)for(let k=-2;k<=2;k++)box(ctx,.13,.012,.9,'#f6f6f6',wx(x)+k*.2,-.28,-EZ-.75,{ns:1});else for(let k=-2;k<=2;k++)box(ctx,.9,.012,.13,'#f6f6f6',EX+1.75,-.28,wz(z)+k*.2,{ns:1})});
+ if(T.id!=='edge')for(let k=0;k<4;k++)car(-20+k*11,EZ+(k%2?.65:1.25),'x',(k%2?1:-1)*(1.3+k*.2),CARC[k]);
+ car(-14,-EZ-.75,'x',1.1,CARC[4]);
+}
+function block(x,z,w,d,fl,c,face,shops){const h=fl*.42+.2;box(ctx,w,h,d,c,x,-.3,z);
+ for(let f=0;f<fl;f++){const y=-.3+.25+f*.42;if(face==='s')box(ctx,w-.4,.14,.03,'#5b6e7d',x,y,z+d/2+.01,{ns:1});else box(ctx,.03,.14,d-.4,'#5b6e7d',x+(face==='w'?-w/2-.01:w/2+.01),y,z,{ns:1})}
+ if(shops)box(ctx,face==='s'?w:.3,.12,face==='s'?.3:d,shops,face==='s'?x:x+(face==='w'?-w/2-.15:w/2+.15),-.05,face==='s'?z+d/2+.15:z);
+ const pn=box(ctx,.6,.04,.4,'#26405f',x-.4,-.3+h+.12,z);pn.rotation.x=-.5;}
+function ctxBuild(){
+ while(ctx.children.length)ctx.remove(ctx.children[0]);movers.length=0;seed=11;
+ const T=TP();
+ box(ctx,90,.3,90,T.id==='square'?'#c9c2b0':T.id==='edge'?'#cdbb85':'#d4c491',0,-.62,0,{ns:1});
+ box(ctx,W+.3,.4,H+.3,'#8b7b57',0,-.6,0,{ns:1});
+ streets(T);
+ const HC=['#f2ede3','#e9dcc6','#f7f4ee','#dfd5c3','#efe4d4'],SC=['#d9534f','#2a8fd0','#f2b134','#3a9b6a'];
+ if(T.id==='wadi'){
+  for(let x=-19,k=0;x<=19;x+=3.3,k++)block(x,-EZ-3.2,2.6,2.2,3+(k*7%3),HC[k%5],'s');
+  const z=wz(7);box(ctx,.55,.05,1.3,'#2f7d4f',-EX-.65,.65,z);box(ctx,.04,.7,1.2,'#9fcfe0',-EX-.85,-.25,z);cyl(ctx,.03,.95,'#555',-EX-.45,-.3,z-.6);cyl(ctx,.03,.95,'#555',-EX-.45,-.3,z+.6);
+  const bus=new THREE.Group();ctx.add(bus);box(bus,.85,.75,2.8,'#f1f3f4',-EX-1.75,-.27,z);box(bus,.87,.12,2.82,'#2e9b5f',-EX-1.75,0,z);box(bus,.87,.22,2.5,'#33485c',-EX-1.75,.2,z);
+  const s=wz(6);box(ctx,3.2,1.5,5.2,'#f1cfa2',EX+4.3,-.3,s);box(ctx,3.3,.12,5.3,'#d9a873',EX+4.3,1.18,s);for(let f=0;f<2;f++)box(ctx,.03,.2,4.4,'#4f6577',EX+2.69,.05+f*.6,s,{ns:1});box(ctx,2.6,.02,2.4,'#e07b43',EX+4.3,-.3,s+4.3,{ns:1});
+ }else if(T.id==='square'){
+  for(let x=-19,k=0;x<=19;x+=3.4,k++)block(x,-EZ-3.3,2.8,2.4,5+(k*5%3),HC[k%5],'s',SC[k%4]);
+  for(let z=-5,k=0;z<=8;z+=3.4,k++)block(EX+4.3,z,2.4,2.8,4+(k*3%3),HC[(k+2)%5],'w',SC[(k+1)%4]);
+  for(let z=-5,k=0;z<=8;z+=3.4,k++)block(-EX-4.3,z,2.4,2.8,5+(k%2),HC[(k+3)%5],'e');
+  const pz=wz(4);box(ctx,.5,.12,3,'#bfc5c8',-EX-.95,-.3,pz);box(ctx,.5,.05,3,'#d9534f',-EX-.95,.6,pz);
+  const tram=new THREE.Group();box(tram,.7,.65,4.2,'#e8eef2',0,0,0);box(tram,.72,.2,4,'#d9534f',0,.25,0);box(tram,.72,.18,3.8,'#33485c',0,.42,0);tram.position.set(-EX-1.75,-.28,0);ctx.add(tram);movers.push({o:tram,ax:'z',v:1.2,lo:-22,hi:22});
+  for(let k=0;k<11;k++){const x=-7+k*1.4;box(ctx,1,.35,.8,'#f5efe2',x,-.3,EZ+3);box(ctx,1.1,.06,.9,SC[k%4],x,.1,EZ+3)}
+ }else{
+  for(let x=-18,k=0;x<=18;x+=2.6,k++){box(ctx,2.1,.95,1.9,HC[k%5],x,-.3,-EZ-3);const r=mk(ctx,GP,'#b4553c',1.55,.55,1.4,x,.92,-EZ-3);r.rotation.y=Math.PI/4;box(ctx,.4,.4,.03,'#5b6e7d',x-.5,.05,-EZ-2.04,{ns:1});box(ctx,.4,.4,.03,'#5b6e7d',x+.5,.05,-EZ-2.04,{ns:1})}
+  box(ctx,3.4,1.1,6,'#e9e2d2',EX+4.5,-.3,wz(7));box(ctx,.08,.5,3.5,'#2a8fd0',EX+2.76,.4,wz(7));
+  for(let k=0;k<170;k++){const x=(rnd()-.5)*50,z=EZ+2.3+rnd()*16;const s=.7+rnd()*.6;cyl(ctx,.06*s,.35*s,'#6e5236',x,-.32,z);cone(ctx,.42*s,.75*s,k%3?'#2d5e3a':'#3a6e44',x,-.1,z);cone(ctx,.3*s,.6*s,'#3a6e44',x,.3*s,z)}
+ }
+ for(let k=0;k<70;k++){const x=(rnd()-.5)*54,z=(rnd()-.5)*50;if(Math.abs(x)<EX+6.5&&Math.abs(z)<EZ+5)continue;if(T.id==='edge'&&z>EZ+2)continue;if(Math.abs(z-EZ-.95)<1.2||Math.abs(z+EZ+.75)<1||Math.abs(Math.abs(x)-EX-1.75)<1)continue;
+  const s=.6+rnd()*.6;cyl(ctx,.07*s,.45*s,'#6e5236',x,-.32,z);ico(ctx,.42*s,rnd()<.5?'#7f9b5c':'#6d8c4f',x,-.32+.7*s,z,.8)}
+}
+const truck=new THREE.Group();box(truck,.45,.42,.48,'#f2b134',.45,0,0);box(truck,.9,.32,.5,'#c98a1f',-.25,.05,0);truck.visible=false;scene.add(truck);
+
+// cells
+const cellRoot=new THREE.Group();scene.add(cellRoot);
+const cellG=new Array(N).fill(null),trees=new Set();
+let DMG=new Set(),batch=false;
+function treeObj(g,kind,i){
+ const t=new THREE.Group();g.add(t);const yr=S.phase>=4?S.t/12:0;
+ if(kind==='old'){cyl(t,.08,.55,'#6b4a2e',0,0,0);ico(t,.52,'#2f6e33',0,.85,0,.85);ico(t,.32,'#3f7f3a',.22,1.1,-.1)}
+ else if(kind==='oak'){cyl(t,.06,.38,'#6b4a2e',0,0,0);ico(t,.4,hr(i,3)<.5?'#2f7a35':'#367f3a',0,.62,0,.75);ico(t,.25,'#428c3f',-.15,.78,.1)}
+ else if(kind==='fruit'){cyl(t,.05,.32,'#7a5233',0,0,0);ico(t,.3,'#5c9d3e',0,.55,0,.9);if(yr>=2)for(let k=0;k<6;k++)ico(t,.05,hr(i,k)<.5?'#f08a24':'#d8433a',Math.cos(k)*.25,.45+hr(i,k+3)*.25,Math.sin(k)*.25,1,{ns:1})}
+ else if(kind==='palm'){cyl(t,.05,.95,'#8a6a45',0,0,0);for(let k=0;k<7;k++){const a=k/7*Math.PI*2,f=box(t,.55,.03,.13,'#6f9a3a',Math.cos(a)*.22,.92,Math.sin(a)*.22);f.rotation.order='YXZ';f.rotation.y=-a;f.rotation.z=-.4}}
+ else if(kind==='pine'){cyl(t,.05,.3,'#6e5236',0,0,0);cone(t,.34,.55,'#245a3a',0,.2,0);cone(t,.26,.5,'#2c6a44',0,.5,0);cone(t,.16,.4,'#33774b',0,.8,0)}
+ t.userData.kind=kind;t.scale.setScalar(kind==='old'?1:.7);trees.add(t);
+}
+function brownDeco(g,i,T){
+ if(T.id==='square'){box(g,.03,.004,.9,'#e8e8e8',.46,0,0,{ns:1});if(hr(i,6)<.25){box(g,.42,.17,.72,CARC[(hr(i,5)*6)|0],0,0,0);box(g,.36,.13,.38,'#c9d5dc',0,.17,.02)}}
+ else if(S.ev.rubble!==1){if(T.id==='edge'){mk(g,GC,'#2b2b2b',.16,.08,.16,hr(i,1)*.5-.25,.04,hr(i,2)*.5-.25);box(g,.18,.1,.14,['#d9534f','#2a8fd0','#e8e8e8'][(hr(i,4)*3)|0],-.2,0,.2)}else{ico(g,.17,'#8f8a82',hr(i,1)*.5-.25,.05,hr(i,2)*.5-.25,.6);if(hr(i,3)<.5)ico(g,.12,'#7d786f',-.2,.04,.2,.6)}}
+}
+function herObj(g,T){
+ const hc=[];S.g.forEach((c,i)=>c.t==='her'&&hc.push(i));const xs=hc.map(i=>i%W),zs=hc.map(i=>(i/W)|0);
+ const cx=(Math.max(...xs)-Math.min(...xs))/2,cz=(Math.max(...zs)-Math.min(...zs))/2,reuse=S.her==='reuse';
+ if(S.her==='demolish'){for(let k=0;k<6;k++)ico(g,.22,'#b9a37f',hr(k,1)*cx*2.2-.3,.05,hr(k,5)*cz*2.2-.3,.5);return}
+ if(T.id==='wadi'){box(g,1.7,1.05,1.5,'#dcc6a0',cx,0,cz);const r=mk(g,GP,'#b4553c',1.32,.62,1.2,cx,1.36,cz);r.rotation.y=Math.PI/4;cyl(g,.13,1.9,'#c8ae86',cx-.45,0,cz-.3);
+  for(let k=0;k<3;k++)box(g,.22,.36,.02,reuse?'#ffd27a':'#3a3f44',cx-.55+k*.55,.35,cz+.76,{b:reuse,ns:1})}
+ else if(T.id==='square'){box(g,2.7,1.5,1.6,'#e3d3b8',cx,0,cz);box(g,2.8,.26,.16,'#c0392b',cx,1.05,cz+.85);box(g,.16,1,.08,'#f2c94c',cx+1.1,.9,cz+.86);
+  for(let k=0;k<3;k++)box(g,.4,.55,.02,reuse?'#ffd27a':'#3a3f44',cx-.8+k*.8,.1,cz+.81,{b:reuse,ns:1})}
+ else{if(reuse)box(g,1.9,.06,1.9,'#a87a4f',cx,0,cz);[[0,-.9,1.8,.15],[0,.9,1.8,.15],[-.9,0,.15,1.8],[.9,0,.15,1.8]].forEach(([a,b,w,d])=>box(g,w,.3,d,'#bfae8c',cx+a,0,cz+b));
+  cyl(g,.5,.08,'#bfae8c',cx,0,cz);cyl(g,.42,.09,'#3a5560',cx,0,cz,{ns:1});if(reuse){box(g,.08,.9,.08,'#7a5233',cx+.7,0,cz-.7);box(g,.6,.06,.6,'#7a5233',cx+.7,.9,cz-.7)}}
+ if(reuse){const fz=T.id==='edge'?cz+.6:cz+1.25;for(let k=0;k<3;k++){const x=cx-.6+k*.6;cyl(g,.12,.22,'#f5f5f5',x,0,fz);cone(g,.24,.12,'#f2c94c',x,.5,fz);cyl(g,.015,.3,'#666',x,.2,fz)}}
+}
+const GR=new THREE.CylinderGeometry(1,1,1,28);
+const disc=(p,r,h,c,x,y,z)=>mk(p,GR,c,r,h,r,x,y+h/2,z,{ns:1});
+function nbC(i,a,b){const x=i%W+a,z=((i/W)|0)+b;return x<0||z<0||x>=W||z>=H?null:S.g[z*W+x]}
+const isEnt=i=>{const x=i%W,z=(i/W)|0,T=TP();return T.houses.some(([a,b])=>a===x&&b===z)||T.dest.some(([a,b])=>a===x&&b===z)};
+const joins=d=>!!d&&(WALK.has(d.i)||d.i==='dog'||['play','amph','kiosk','fitness','busstop'].includes(d.o)||d.t==='her');
+function strip(g,i,col,w){const L=[],len=.5-w/2;box(g,w,.014,w,col,0,0,0,{ns:1});
+ D4.forEach(([a,b])=>{const d=nbC(i,a,b);if(d?joins(d):isEnt(i)){box(g,a?len+.003:w,.014,b?len+.003:w,col,a*(w/2+len/2),0,b*(w/2+len/2),{ns:1});L.push([a,b])}});return L}
+function objMesh(ig,ob,i){
+ if(TREES.has(ob))treeObj(ig,ob,i);
+ else if(ob==='fount'){cyl(ig,.42,.07,'#d9e6ee',0,0,0);cyl(ig,.36,.02,'#7cc8ee',0,.06,0,{b:1,ns:1});for(let k=0;k<5;k++)cyl(ig,.018,.18+hr(i,k)*.2,'#e6f6ff',Math.cos(k*1.26)*.2,.07,Math.sin(k*1.26)*.2,{b:1,ns:1})}
+ else if(ob==='play'){box(ig,1.75,.02,1.75,'#e7774a',0,0,0,{ns:1});box(ig,.42,.6,.42,'#f2c94c',-.45,0,-.45);cone(ig,.34,.3,'#e04848',-.45,.6,-.45);
+  const s=box(ig,.2,.03,.85,'#3d8fd6',-.45,.26,.08);s.rotation.x=.58;
+  cyl(ig,.03,.72,'#e04848',.22,0,-.6);cyl(ig,.03,.72,'#e04848',.88,0,-.6);box(ig,.7,.05,.05,'#e04848',.55,.7,-.6);
+  for(const sx of[.4,.7]){box(ig,.012,.42,.012,'#333',sx,.28,-.6,{ns:1});box(ig,.13,.025,.09,'#333',sx,.26,-.6)}
+  box(ig,.72,.08,.62,'#c89b5d',.5,0,.48);box(ig,.62,.06,.52,'#f0dca0',.5,.03,.48,{ns:1});
+  cyl(ig,.03,.15,'#888',-.45,0,.55);ico(ig,.11,'#5bc06b',-.45,.24,.55,.8)}
+ else if(ob==='amph'){for(let k=0;k<4;k++)box(ig,1.9,.1+k*.12,.3,k%2?'#d2c4a6':'#c9b48e',0,0,.12-k*.3);
+  box(ig,1.5,.14,.48,'#8a6a45',0,0,.7);for(const sx of[-.85,.85]){cyl(ig,.025,.75,'#3b3f44',sx,0,.85);ico(ig,.06,'#ffe08a',sx,.76,.85,1,{b:1,ns:1})}}
+ else if(ob==='fitness'){[-.3,.3].forEach(a=>cyl(ig,.03,.55,'#5b7bd5',a,0,-.15));box(ig,.62,.04,.04,'#5b7bd5',0,.52,-.15);box(ig,.3,.12,.3,'#f2b134',.15,0,.22);cyl(ig,.03,.3,'#5b7bd5',-.25,0,.25)}
+ else if(ob==='kiosk'){box(ig,.6,.45,.45,'#f3e3c3',0,0,-.15);box(ig,.7,.04,.28,'#e9b44c',0,.42,.2);box(ig,.62,.12,.03,'#c0392b',0,.3,.08);cyl(ig,.1,.2,'#fff',.25,0,.32)}
+ else if(ob==='hide'){box(ig,.5,.5,.4,'#8b6a45',0,0,0);box(ig,.62,.05,.52,'#6b4f33',0,.52,0);box(ig,.36,.05,.01,'#222',0,.35,.205,{ns:1})}
+ else if(ob==='solar'){for(const a of[-.4,.4])for(const b of[-.4,.4])cyl(ig,.03,.62,'#d7d7d7',a,0,b);const p=box(ig,.96,.04,.96,'#23395d',0,.62,0);p.rotation.x=.14}
+ else if(ob==='shadeS'){cyl(ig,.03,.7,'#7a5233',-.4,0,-.4);cyl(ig,.03,.55,'#7a5233',.4,0,.4);const s=box(ig,.95,.02,.95,'#f0e6d2',0,.6,0);s.rotation.x=.15;s.rotation.z=-.12}
+ else if(ob==='lamp'){cyl(ig,.025,.75,'#3b3f44',.3,0,.3);box(ig,.16,.05,.16,'#3b3f44',.3,.74,.3);ico(ig,.055,'#ffe08a',.3,.72,.3,1,{b:1,ns:1})}
+ else if(ob==='tap'){cyl(ig,.05,.32,'#3d7bd6',-.28,0,.28);box(ig,.18,.04,.12,'#3d7bd6',-.21,.3,.28);cyl(ig,.12,.04,'#9aa3a8',-.16,0,.28)}
+ else if(ob==='bench'){const o=new THREE.Group();o.position.set(0,0,-.3);ig.add(o);box(o,.52,.05,.18,'#9b6b43',0,.2,0);box(o,.52,.16,.04,'#9b6b43',0,.27,-.08);box(o,.04,.2,.16,'#3b3f44',-.2,0,0);box(o,.04,.2,.16,'#3b3f44',.2,0,0)}
+ else if(ob==='bins'){['#2f9e5b','#3d7bd6','#f2a33a'].forEach((cc,k)=>box(ig,.16,.3,.16,cc,-.25+k*.2,0,-.25));box(ig,.4,.22,.3,'#7b5232',.12,0,.25)}
+ else if(ob==='sign'){cyl(ig,.025,.45,'#5a4632',-.3,0,.3);const s=box(ig,.42,.26,.04,'#6b5238',-.3,.38,.3);s.rotation.x=-.3}
+ else if(ob==='art'){ico(ig,.2,'#b8a48a',0,.15,0,.7);ico(ig,.16,'#c2477c',.05,.38,0,.8);ico(ig,.11,'#e9c46a',-.02,.56,0);ico(ig,.07,'#2a8fd0',0,.7,0)}
+ else if(ob==='cart'){box(ig,.5,.32,.3,'#a0522d',0,.08,0);box(ig,.52,.04,.32,'#f3e3c3',0,.4,0);for(const a of[-.18,.18])cyl(ig,.08,.03,'#333',a,.04,.16);cyl(ig,.015,.55,'#666',.15,.4,0);cone(ig,.32,.12,'#e9b44c',.15,.92,0);cyl(ig,.04,.07,'#fff',-.12,.44,0)}
+ else if(ob==='picnic'){box(ig,.6,.04,.3,'#b07a45',0,.26,0);for(const b of[-.27,.27])box(ig,.6,.035,.11,'#9b6b43',0,.15,b);for(const a of[-.22,.22]){box(ig,.04,.26,.04,'#6e4a2c',a,0,0);box(ig,.04,.15,.5,'#6e4a2c',a,0,0)}}
+ else if(ob==='busstop'){box(ig,.85,.04,.42,'#2f7d4f',0,.62,0);box(ig,.85,.5,.03,'#9fcfe0',0,.1,-.2);cyl(ig,.025,.62,'#555',-.4,0,.2);cyl(ig,.025,.62,'#555',.4,0,.2);box(ig,.5,.06,.15,'#9b6b43',0,.2,-.1)}
+}
+function buildCell(i,pop){
+ if(batch)return;
+ const old=cellG[i];if(old){old.traverse(o=>trees.delete(o));cellRoot.remove(old)}
+ const c=S.g[i],x=i%W,z=(i/W)|0,g=new THREE.Group(),T=TP();g.position.set(wx(x),0,wz(z));
+ const gr=c.i,ob=c.o,water=WATER(c.t);
+ const TC={grass:T.id==='edge'?'#bdb66d':'#b7c46f',fert:T.id==='edge'?'#9a7a4e':'#8a6642',brown:T.id==='square'?'#5f646a':T.id==='edge'?'#9c8f7a':'#a9a59c',pipe:'#5f646a',rare:T.id==='square'?'#dccb9a':'#b7c46f',canal:'#a7abae',stream:T.id==='edge'?'#bdb66d':'#b7c46f',her:T.id==='square'?'#cfc6b4':'#d6c9a8'};
+ let top=TC[c.t];
+ if(c.fl&&S.hires.hydro&&!water)top=c.t==='brown'||c.t==='pipe'?'#7d8f9c':c.t==='grass'?'#9ccaa6':top;
+ if(c.t==='her'&&S.her==='demolish')top='#a9a59c';
+ if(c.clr&&!water&&c.t!=='her')top=c.fl&&S.hires.hydro?'#94876b':'#a58660';
+ if(c.ash)top='#4b4540';
+ const SURF={plaza:'#ece2cf',park:'#53595f',garden:'#7b5232',lawn:'#7fcf55',meadow:'#c6cd66',shrub:'#a9b48a',flowers:'#6b4a33',rain:'#5c8f63',wet:'#93b98a',mound:'#9cc45a',dog:'#a7c080'};
+ if(gr&&SURF[gr])top=SURF[gr];
+ if(gr==='lawn'&&S.drought&&!S.ops.plan)top='#cdbd6a';
+ const sunk=gr==='rain'||gr==='wet'?.05:0;
+ box(g,.985,.25,.985,top,0,-.25-sunk,0,{ns:1});
+ if(water){const cn=c.t==='canal',bed=cn?'#c3c7ca':'#cdbd8f',wc=cn?'#5e93b3':'#3d9ad1',rb=cn?.34:.45,rw=cn?.26:.35;
+  disc(g,rb,.006,bed,0,0,0);disc(g,rw,.014,wc,0,.003,0);
+  D4.forEach(([a,b])=>{const d=nbC(i,a,b);if(d?WATER(d.t):(a?(x===0||x===W-1):(z===0||z===H-1))){box(g,a?.5:rb*2,.006,b?.5:rb*2,bed,a*.25,0,b*.25,{ns:1});box(g,a?.5:rw*2,.014,b?.5:rw*2,wc,a*.25,.003,b*.25,{ns:1})}});
+  if(!cn){for(const[a,b]of[[-1,-1],[1,1],[-1,1],[1,-1]])if(hr(i,a+2*b+5)<.65)for(let k=0;k<2;k++)cyl(g,.013,.22+hr(i,a*3+b+k)*.2,'#6d8a35',a*(.44-k*.04),0,b*(.4+k*.04));ico(g,.06,'#9c958a',(hr(i,1)-.5)*.4,.02,(hr(i,2)-.5)*.4)}
+  if(gr==='bridge'){const jx=[1,-1].some(a=>{const d=nbC(i,a,0);return joins(d)||(d&&!WATER(d.t)&&!d.i)}),jz=[1,-1].some(b=>{const d=nbC(i,0,b);return joins(d)||(d&&!WATER(d.t)&&!d.i)});
+   const wxN=[1,-1].filter(a=>{const d=nbC(i,a,0);return !d||WATER(d.t)}).length,wzN=[1,-1].filter(b=>{const d=nbC(i,0,b);return !d||WATER(d.t)}).length;
+   const sx=[1,-1].some(a=>joins(nbC(i,a,0)))?true:[1,-1].some(b=>joins(nbC(i,0,b)))?false:wzN>wxN?true:wxN>wzN?false:jx||!jz;
+   box(g,sx?1:.62,.06,sx?.62:1,'#9b6b43',0,.05,0);
+   for(const s of[-.3,.3]){box(g,sx?1:.04,.13,sx?.04:1,'#6e4a2c',sx?0:s,.11,sx?s:0);for(const q of[-.45,.45])box(g,.06,.2,.06,'#6e4a2c',sx?q:s,.04,sx?s:q)}}
+ }
+ if(c.t==='pipe'&&S.hires.hydro&&!gr&&!c.clr)for(let k=-1;k<=1;k++)box(g,.14,.006,.14,'#4aa3e0',k*.3,0,k*.3,{ns:1});
+ if(c.t==='fert'&&!gr&&!c.clr)for(let k=-1;k<=1;k++)box(g,.9,.03,.07,'#6c4d30',0,0,k*.28,{ns:1});
+ if(c.t==='brown'&&!gr&&!c.clr&&!ob)brownDeco(g,i,T);
+ if(c.clr&&!gr&&!c.ash&&!water)for(let k=0;k<4;k++)box(g,.08,.03,.06,'#8d6e4c',hr(i,k)*.8-.4,0,hr(i,k+5)*.8-.4,{ns:1});
+ if(c.t==='rare'&&S.hires.eco&&!c.clr&&(!gr||['meadow','shrub'].includes(gr))){const fc=T.id==='edge'?'#e0457b':T.id==='square'?'#8fa35a':'#7b4fc9';for(let k=0;k<7;k++)box(g,.07,.12,.07,fc,hr(i,k)*.8-.4,0,hr(i,k+9)*.8-.4)}
+ if(c.ash&&!gr)for(let k=0;k<3;k++)box(g,.04,.2,.04,'#2b2522',hr(i,k)*.7-.35,0,hr(i,k+4)*.7-.35);
+ if(c.tr===1){if(DMG.has(i))cyl(g,.1,.12,'#8a6a48',0,0,0);else{treeObj(g,'old',i);if(S.phase===3&&S.ev.fence===1){box(g,.9,.2,.03,'#ff7a1a',0,0,-.45);box(g,.9,.2,.03,'#ff7a1a',0,0,.45);box(g,.03,.2,.9,'#ff7a1a',-.45,0,0);box(g,.03,.2,.9,'#ff7a1a',.45,0,0)}}}
+ if(c.tr===-1)cyl(g,.1,.12,'#8a6a48',.15,0,.15);
+ if(c.t==='her'&&S.g.findIndex(d=>d.t==='her')===i)herObj(g,T);
+ if(gr&&!water){
+  if(gr==='path')strip(g,i,'#dcc79f',.62);
+  else if(gr==='paved')strip(g,i,'#a3aaae',.7);
+  else if(gr==='bike'){const L=strip(g,i,'#c4675a',.6),dirs=L.length?L:[[1,0],[-1,0]];box(g,.05,.004,.05,'#ffffff',0,.014,0,{ns:1});dirs.forEach(([a,b])=>box(g,a?.13:.045,.004,b?.13:.045,'#ffffff',a*.33,.014,b*.33,{ns:1}))}
+  else if(gr==='plaza'){box(g,.98,.004,.02,'#d3c6ad',0,0,0,{ns:1});box(g,.02,.004,.98,'#d3c6ad',0,0,0,{ns:1})}
+  else if(gr==='park'){box(g,.02,.004,.98,'#f5f5f5',.47,0,0,{ns:1});if(!ob&&hr(i,4)<.75){box(g,.42,.17,.72,CARC[(hr(i,5)*6)|0],0,0,0);box(g,.36,.13,.38,'#c9d5dc',0,.17,.02)}}
+  else if(gr==='dog'){D4.forEach(([a,b])=>{const d=nbC(i,a,b);if(!d||d.i!=='dog')box(g,a?.03:.96,.15,a?.96:.03,'#6e5a40',a*.47,0,b*.47)});if(hr(i,8)<.5){box(g,.18,.09,.07,'#8a5a33',.1,.06,.1);box(g,.07,.08,.07,'#8a5a33',.21,.12,.1)}}
+  else if(gr==='meadow'){const fc=['#f2c94c','#e86f9a','#ffffff','#b07be0','#f29a3a'];for(let k=0;k<7;k++)box(g,.06,.1+hr(i,k)*.08,.06,fc[k%5],hr(i,k)*.8-.4,0,hr(i,k+7)*.8-.4,{ns:1})}
+  else if(gr==='shrub'){['#7f9a72','#9b8fc4','#6f8f5f','#a7a0cf'].forEach((cc,k)=>ico(g,.15+hr(i,k)*.06,cc,(k%2?.24:-.24),.1,(k<2?-.24:.24),.7))}
+  else if(gr==='flowers'){const fc=['#e86f9a','#f2c94c','#ffffff','#e0457b','#f29a3a','#b07be0'];for(let k=0;k<16;k++)box(g,.08,.09,.08,fc[k%6],(k%4)*.24-.36,0,((k/4)|0)*.24-.36,{ns:1})}
+  else if(gr==='rain'){box(g,.55,.02,.5,'#76b4d6',.05,-.04,0,{ns:1});for(let k=0;k<4;k++)cone(g,.07,.22,'#3e7a45',(k%2?.33:-.33),-.04,(k<2?-.3:.3))}
+  else if(gr==='wet'){box(g,.86,.02,.86,'#3fa0d4',0,-.04,0,{ns:1});for(let k=0;k<7;k++)cyl(g,.015,.3+hr(i,k)*.25,'#6d8a35',hr(i,k)<.5?-.4:.4,-.04,hr(i,k+4)*.8-.4)}
+  else if(gr==='mound')ico(g,.55,'#9cc45a',0,0,0,.42);
+  else if(gr==='garden'){for(let k=-1;k<=1;k++){box(g,.82,.1,.18,'#5b3b22',0,0,k*.28);for(let j=-1;j<=1;j++)ico(g,.07,j?'#63b54a':'#e05a3a',j*.27,.15,k*.28)}}
+ }
+ if(ob&&!water&&isAnchor(c,i)){const ig=new THREE.Group();ig.position.y=gr==='mound'?.2:gr==='garden'?.1:0;if((TL[ob].sz||1)>1){ig.position.x=.5;ig.position.z=.5}g.add(ig);objMesh(ig,ob,i);
+  if(c.dm&&!TREES.has(ob)){ig.rotation.z=.3;ig.position.y-=.05}}
+ if(c.dm&&HARDG.has(gr))for(let k=0;k<3;k++)box(g,.3,.01,.04,'#3a3530',hr(i,k)*.6-.3,.012,hr(i,k+3)*.6-.3,{ns:1});
+ if(T.houses.some(([a,b])=>a===x&&b===z)){if(z===0){box(g,.07,.38,.07,'#fff',-.44,0,-.46);box(g,.07,.38,.07,'#fff',.44,0,-.46)}else{box(g,.07,.38,.07,'#fff',.46,0,-.44);box(g,.07,.38,.07,'#fff',.46,0,.44)}}
+ T.dest.forEach(([a,b])=>{if(a===x&&b===z){if(x===0||x===W-1){const e=x?.46:-.46;box(g,.07,.38,.07,'#fff',e,0,-.44);box(g,.07,.38,.07,'#fff',e,0,.44)}else{const e=z?.46:-.46;box(g,.07,.38,.07,'#fff',-.44,0,e);box(g,.07,.38,.07,'#fff',.44,0,e)}}});
+ if(pop&&!RM)g.scale.y=.05;
+ cellRoot.add(g);cellG[i]=g;
+}
+function rebuildAll(){DMG=damaged();for(let i=0;i<N;i++)buildCell(i);buildDucks()}
+function rebuildAround(cells){const s=new Set();cells.forEach(i=>{s.add(i);D4.forEach(([a,b])=>{const xx=i%W+a,zz=((i/W)|0)+b;if(xx>=0&&zz>=0&&xx<W&&zz<H)s.add(zz*W+xx)})});s.forEach(i=>buildCell(i,cells.includes(i)));if(!batch)buildDucks()}
+const hov=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false}));
+hov.rotation.x=-Math.PI/2;hov.position.y=.03;hov.visible=false;scene.add(hov);
+const selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.4,depthWrite:false}));
+selM.rotation.x=-Math.PI/2;selM.position.y=.04;selM.visible=false;scene.add(selM);
+const floodG=new THREE.Group();scene.add(floodG);const fMat=new THREE.MeshLambertMaterial({color:'#4a90c8',transparent:true,opacity:.62});
+const fx=new THREE.Group();scene.add(fx);
+const duckG=new THREE.Group();scene.add(duckG);
+function buildDucks(){while(duckG.children.length)duckG.remove(duckG.children[0]);if(!S.flags.ducks)return;
+ S.g.forEach((c,i)=>{if(c.i!=='wet')return;for(let k=0;k<(hr(i,7)<.5?2:3);k++){const d=new THREE.Group();ico(d,.07,k?'#8a6a45':'#f4f4f4',0,0,0,.7);ico(d,.04,'#2e7d4f',.06,.06,0);box(d,.04,.015,.03,'#f2a33a',.11,.05,0);d.userData={x:wx(i%W),z:wz((i/W)|0),r:.15+k*.08,ph:k*2.1+i,s:.6+k*.2};duckG.add(d)}})}
+
+// people
+const peds=[];const SHIRT=['#e4572e','#2d6cdf','#f2c94c','#2e9b5f','#9b5de5','#ffffff','#ff8fab'];
+const pwalk=c=>!!c&&!c.dm&&(WALK.has(c.i)||c.i==='dog'||['play','amph','fitness','kiosk'].includes(c.o));
+function newPed(){const cand=[];S.g.forEach((c,i)=>pwalk(c)&&cand.push(i));if(!cand.length)return null;const i=cand[(Math.random()*cand.length)|0];
+ const p=new THREE.Group();cyl(p,.05,.17,SHIRT[(Math.random()*SHIRT.length)|0],0,0,0);ico(p,.045,'#e9bf98',0,.22,0);p.userData={i,tx:wx(i%W),tz:wz((i/W)|0)};p.position.set(p.userData.tx,0,p.userData.tz);scene.add(p);return p}
+function syncPeds(m){const want=S.phase>=4?Math.min(80,Math.round(S.vis/70)):Math.min(50,Math.round(m.walkN*.5+m.uses*2+m.cnt.play*3));
+ while(peds.length>want)scene.remove(peds.pop());while(peds.length<want){const p=newPed();if(!p)break;peds.push(p)}}
+function stepPed(p,dt){const u=p.userData,dx=u.tx-p.position.x,dz=u.tz-p.position.z,d=Math.hypot(dx,dz);
+ if(!pwalk(S.g[u.i])){scene.remove(p);peds.splice(peds.indexOf(p),1);return}
+ if(d<.03){const x=u.i%W,z=(u.i/W)|0,opts=[];for(const[a,b]of D4){const xx=x+a,zz=z+b;if(xx>=0&&zz>=0&&xx<W&&zz<H&&pwalk(S.g[zz*W+xx]))opts.push(zz*W+xx)}
+  if(opts.length&&Math.random()<.9)u.i=opts[(Math.random()*opts.length)|0];const nar=WALK.has(S.g[u.i].i)&&!['plaza'].includes(S.g[u.i].i)?.25:.5;u.tx=wx(u.i%W)+(Math.random()-.5)*nar;u.tz=wz((u.i/W)|0)+(Math.random()-.5)*nar;return}
+ const s=Math.min(d,dt*.55);p.position.x+=dx/d*s;p.position.z+=dz/d*s;p.rotation.y=Math.atan2(dx,dz);p.position.y=(S.g[u.i].i==='bridge'?.08:0)+Math.abs(Math.sin(performance.now()/120+u.i))*.02}
+
+// speech bubbles
+const bubs=[];const V=new THREE.Vector3();
+function say(text,kind){
+ let pos;if(peds.length){const p=peds[(Math.random()*peds.length)|0];pos={obj:p}}else{const h=TP().houses[(Math.random()*3)|0];pos={v:new THREE.Vector3(wx(h[0]),.4,wz(h[1]))}}
+ if(S.phase===4&&S.ys){S.ys.q.push({t:text,k:kind||''});if(S.ys.q.length>40)S.ys.q.shift()}
+ const el=document.createElement('div');el.className='bub '+(kind||'');el.textContent=text;$('bubs').appendChild(el);
+ bubs.push({el,...pos,until:performance.now()+5200});while(bubs.length>4){const b=bubs.shift();b.el.remove()}}
+function drawBubs(now){const r=stage.getBoundingClientRect();for(let k=bubs.length-1;k>=0;k--){const b=bubs[k];if(now>b.until||(b.obj&&!b.obj.parent)){b.el.remove();bubs.splice(k,1);continue}
+ if(b.obj){V.copy(b.obj.position);V.y+=.3}else V.copy(b.v);V.project(cam);b.el.style.left=((V.x+1)/2*r.width)+'px';b.el.style.top=((1-V.y)/2*r.height)+'px';b.el.style.opacity=now>b.until-600?0:1}}
+
+// camera
+let ang=.55,zoom=1,angT=ang;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);const a=w/h,fh=Math.max(19.5,24.5/a)/zoom;cam.left=-fh*a/2;cam.right=fh*a/2;cam.top=fh/2;cam.bottom=-fh/2;cam.updateProjectionMatrix()}
+function placeCam(){const d=34;cam.position.set(Math.sin(ang)*d,d*.9,Math.cos(ang)*d);cam.lookAt(0,-.6,0)}
+const ro=new ResizeObserver(resize);ro.observe(stage);
+$('rl').onclick=()=>angT-=Math.PI/4;$('rr').onclick=()=>angT+=Math.PI/4;
+$('zi').onclick=()=>{zoom=Math.min(2.8,zoom*1.2);resize()};$('zo').onclick=()=>{zoom=Math.max(.7,zoom/1.2);resize()};
+
+// picking & placing
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function cellAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ const o=ray.ray.origin,d=ray.ray.direction;if(Math.abs(d.y)<1e-6)return -1;const t=-o.y/d.y,x=Math.floor(o.x+d.x*t+EX),z=Math.floor(o.z+d.z*t+EZ);return x<0||z<0||x>=W||z>=H?-1:z*W+x}
+function describe(i){const c=S.g[i],x=i%W,z=(i/W)|0,L=[],T=TP();
+ const nm={grass:'שטח פתוח',fert:T.fert||'קרקע פורייה',brown:T.brown,rare:S.hires.eco?T.rare:(T.id==='square'?'כתם חול':'שטח פתוח'),canal:T.canal,pipe:S.hires.hydro?'נחל קבור מתחת לאספלט':T.brown,stream:'נחל',her:T.her}[c.t];
+ const layers=[c.o?TL[c.o].n:'',c.i?TL[c.i].n:(c.clr&&!WATER(c.t)?'אדמה חשופה':'')].filter(Boolean);
+ if(c.fl&&S.hires.hydro)L.push('פשט הצפה: מוצף בשיטפונות.');
+ if(c.t==='fert'&&!c.i)L.push('חבל לרצף אותה.');
+ if(c.t==='brown'&&!c.clr)L.push('המקום הנכון למשטחים קשים. לשתילה: דחפור מפרק את האספלט.');
+ if(c.t==='rare'&&S.hires.eco)L.push('רגיש. רק בר, שיחים, ספסל או שלט.');
+ if(c.t==='canal'||(c.t==='pipe'&&S.hires.hydro))L.push('אפשר לשקם לנחל חי.');
+ if(WATER(c.t)&&c.i!=='bridge')L.push('אפשר לבנות גשר.');
+ if(c.t==='her')L.push('ההחלטה עליו בלוח.');
+ if(c.dm)L.push('שבור. תיקון בלשונית ניהול.');
+ if(c.ash)L.push('נשרף. שתלו מחדש.');
+ if(c.tr===1)L.push(DMG.has(i)?'עץ ותיק שנפגע מכלים כבדים.':'עץ ותיק. מתחתיו: שביל מחלחל, בר, שיחים, ספסל או שלט.');
+ if(c.tr===-1)L.push('כאן עמד עץ ותיק.');
+ if(T.houses.some(([a,b])=>a===x&&b===z))L.push('כניסה מהשכונה.');
+ T.dest.forEach(([a,b,n])=>{if(a===x&&b===z)L.push('יעד: '+n+'.')});
+ return `<b>${layers.length?layers.join(' על ')+' · ':''}${nm}</b>${L.join(' ')}`}
+function why(i,tool){const c=S.g[i],t=TL[tool],x=i%W,z=(i/W)|0;
+ if(tool==='restore'){if(c.i||c.o)return 'פנו קודם את מה שעל המשבצת';return c.t==='canal'||(c.t==='pipe'&&S.hires.hydro)?'':c.t==='pipe'?'משהו מסתתר כאן… הידרולוג ימצא':'שיקום נחל רק על תעלה או נחל קבור'}
+ if(c.t==='her')return 'על המבנה הקיים מחליטים בלוח';
+ if(tool==='bridge')return WATER(c.t)?'':'גשר רק מעל נחל או תעלה';
+ if(WATER(c.t))return 'מעל הנחל והתעלה אפשר רק גשר';
+ if(t.L==='g'){
+  if(c.tr===1&&!DMG.has(i)&&!['path','meadow','shrub'].includes(tool))return 'עץ ותיק כאן: מתחתיו רק שביל מחלחל, בר או שיחים';
+  if(tool==='wet'){const near=D4.some(([a,b])=>{const d=nbC(i,a,b);return d&&WATER(d.t)});if(!c.fl&&!near)return 'בריכת חורף רק בפשט ההצפה או צמוד לנחל'}
+  if(c.o&&!TL[c.o].on.includes(tool))return `${TL[c.o].n} לא יכול לעמוד על ${t.n}. הסירו אותו קודם`;
+  return ''}
+ const sz=t.sz||1,cells=fp(i,sz);if(!cells)return `צריך שטח פנוי של ${sz}×${sz}`;
+ if(tool==='busstop'&&!(x===0||z===0||x===W-1||z===H-1))return 'תחנת אוטובוס רק בשולי המגרש';
+ for(const j of cells){const d=S.g[j];
+  if(WATER(d.t)||d.t==='her')return sz>1?`צריך שטח יבש ופנוי של ${sz}×${sz}`:'אי אפשר כאן';
+  if(d.o&&(sz>1||(TL[d.o].sz||1)>1))return 'יש כבר משהו בשטח. דחפור קודם';
+  if(d.tr===1&&!DMG.has(j)&&!['bench','sign'].includes(tool))return 'עץ ותיק כאן. דחפור, רק אם אין ברירה';
+  if(!t.on.includes(d.i||null))return `${t.n} לא על ${TL[d.i].n}. ${t.onTxt}`}
+ return ''}
+let undo=[];
+function removeObj(i){const cells=foot(i),c=S.g[i];if(!cells.length)return;S.cash+=refund(TL[c.o].c);cells.forEach(j=>{const d=S.g[j];d.o=null;delete d.oa;if(!HARDG.has(d.i))d.dm=0});rebuildAround(cells)}
+function place(i,tool,quiet){const w=why(i,tool);if(w){if(!quiet)toast(w);return false}
+ const c=S.g[i],t=TL[tool];
+ if(tool==='restore'){if(!pay(t.c,quiet))return false;c.t='stream';c.clr=0;rebuildAround([i]);return true}
+ if(t.L==='g'){if(c.i===tool&&!c.dm)return false;
+  const dep=(c.t==='brown'||c.t==='pipe')&&!c.clr&&PLANTG.has(tool)?2:0;
+  if(!pay(t.c+dep-(c.i?refund(TL[c.i].c):0),quiet))return false;
+  if(dep)c.clr=1;c.i=tool;c.dm=0;c.ash=0;rebuildAround([i]);return true}
+ const cells=fp(i,t.sz||1);if(cells.length===1&&c.o===tool&&!c.dm)return false;
+ const dep=TREES.has(tool)?cells.filter(j=>{const d=S.g[j];return (d.t==='brown'||d.t==='pipe')&&!d.clr&&!d.i}).length*2:0;
+ const back=cells.length===1&&c.o?refund(TL[c.o].c):0;
+ if(!pay(t.c+dep-back,quiet))return false;
+ cells.forEach(j=>{const d=S.g[j];if(dep&&!d.i)d.clr=1;d.o=tool;d.dm=0;d.ash=0;if(cells.length>1)d.oa=i;else delete d.oa});
+ rebuildAround(cells);return true}
+function clearCell(i,area){const c=S.g[i];let ch=false;
+ if(c.t==='her'){if(area||S.her==='demolish')return false;S.her='demolish';rebuildHer();return true}
+ if(c.o){removeObj(i);ch=true}
+ if(c.i){S.cash+=refund(TL[c.i].c);c.i=null;c.dm=0;ch=true}
+ if(WATER(c.t))return ch;
+ if(c.tr===1&&!DMG.has(i)){if(area||ch)return ch;if(!pay(2))return false;c.tr=-1;toast('עץ ותיק נכרת. זה יורגש בציון.');return true}
+ if(c.t==='rare'&&!c.clr&&area)return ch;
+ if(!c.clr){const cost=c.t==='brown'||c.t==='pipe'?2:0;if(cost>S.cash){toast('אין מספיק תקציב לפירוק');return ch}S.cash-=cost;c.clr=1;c.ash=0;
+  if(c.t==='rare'&&S.hires.eco)toast('הכתם הרגיש נהרס. זה יורגש בציון.');ch=true}
+ else if(c.ash){c.ash=0;ch=true}
+ return ch}
+function rectCells(a,b){const x0=Math.min(a%W,b%W),x1=Math.max(a%W,b%W),z0=Math.min((a/W)|0,(b/W)|0),z1=Math.max((a/W)|0,(b/W)|0),r=[];for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)r.push(z*W+x);return{r,x0,x1,z0,z1}}
+function showSel(a,b){const q=rectCells(a,b);selM.visible=true;selM.scale.set(q.x1-q.x0+1,q.z1-q.z0+1,1);selM.position.x=(wx(q.x0)+wx(q.x1))/2;selM.position.z=(wz(q.z0)+wz(q.z1))/2}
+function doze(a,b){const q=rectCells(a,b),area=q.r.length>1;let n=0,skip=0;
+ q.r.forEach(i=>{const c=S.g[i];if(area&&!c.o&&!c.i&&((c.tr===1&&!DMG.has(i))||(c.t==='rare'&&!c.clr)))skip++;if(clearCell(i,area))n++});
+ rebuildAround(q.r);
+ if(area)toast(n?`נוקו ${n} משבצות. נשארה אדמה${skip?` · ${skip} עצים ותיקים וכתמים רגישים נשמרו`:''}`:'אין כאן מה לנקות');
+ else if(!n)toast('אין כאן מה להסיר');
+ return n>0}
+function rebuildHer(){S.g.forEach((c,i)=>c.t==='her'&&buildCell(i))}
+const canPaint=()=>(S.phase===2||S.phase===4)&&S.tool!=='look'&&!(S.phase===4&&S.tab!=='build');
+let drag=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const paint=canPaint()&&e.button===0,i=cellAt(e);drag={paint,x:e.clientX,last:-1,changed:false,a:-1,b:-1};
+ if(!paint)return;if(S.phase===2){undo.push(JSON.stringify(S));if(undo.length>40)undo.shift()}
+ if(S.tool==='dozer'){if(i>=0){drag.a=drag.b=i;showSel(i,i)}return}
+ if(i>=0){drag.last=i;drag.changed=place(i,S.tool)}});
+cv.addEventListener('pointermove',e=>{const i=cellAt(e),tt=$('tt');
+ if(i>=0){const p=canPaint(),t=TL[S.tool],sz=p&&t.sz||1;hov.visible=true;hov.scale.set(sz,sz,1);hov.position.x=wx(i%W)+(sz-1)/2;hov.position.z=wz((i/W)|0)+(sz-1)/2;
+  const bad=p&&S.tool!=='dozer'&&why(i,S.tool);hov.material.color.set(!p?'#ffffff':bad?'#ff5a4a':S.tool==='dozer'?'#ff9a3d':'#ffe14d');
+  if(e.pointerType==='mouse'){const r=stage.getBoundingClientRect();tt.innerHTML=describe(i)+(bad?`<br><span style="color:#ffb3a8">${bad}</span>`:'');tt.style.display='block';let lx=e.clientX-r.left+16,ly=e.clientY-r.top+16;if(lx>r.width-260)lx-=280;if(ly>r.height-110)ly-=120;tt.style.left=lx+'px';tt.style.top=ly+'px'}}
+ else{hov.visible=false;tt.style.display='none'}
+ if(!drag)return;
+ if(drag.paint){if(S.tool==='dozer'){if(drag.a>=0&&i>=0&&i!==drag.b){drag.b=i;showSel(drag.a,i)}}else if(i>=0&&i!==drag.last){drag.last=i;drag.changed=place(i,S.tool,true)||drag.changed}}
+ else{angT-=(e.clientX-drag.x)*.008;drag.x=e.clientX}});
+const endDrag=()=>{if(drag&&drag.paint){if(S.tool==='dozer'&&drag.a>=0)drag.changed=doze(drag.a,drag.b);selM.visible=false;if(!drag.changed){if(S.phase===2)undo.pop()}else ui()}drag=null};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('pointerleave',()=>{hov.visible=false;$('tt').style.display='none'});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(2.8,Math.max(.7,zoom*(e.deltaY<0?1.1:1/1.1)));resize()},{passive:false});
+
+// ---------- UI ----------
+const STEPN=['1 הכנות','2 תכנון','3 ביצוע','4 עשר שנים','ציון'];
+let EV,lastPanel='';
+const grantNow=p=>grantOf(p)*(S.phase>=4?S.gm:1);
+function ui(full=true){
+ const ev=evaluate();EV=ev;const m=ev.m;
+ const live=S.phase>=4;
+ $('stats').innerHTML=`<div class="stat ${S.cash<0?'neg':''}"><b>${fmt(S.cash)}</b><span>אלפי ₪</span></div><div class="stat"><b>${pct(ev.tot.pct)}</b><span>קיימות</span></div><div class="stat"><b>${fmt(grantNow(ev.tot.pct))}</b><span>${live?'':'צפוי '}מענק לשנה${live&&S.gm<1?` (×${S.gm.toFixed(1)})`:''}</span></div>`+(live?`<div class="stat"><b>${Math.round(S.sat)}</b><span>שביעות רצון</span></div>`:'');
+ $('steps').innerHTML=STEPN.map((n,k)=>{const ph=k+1,cur=S.phase===ph&&ph<5,dis=ph<5&&(ph>S.max||(S.phase>=4&&ph<4));return `<button data-a="go" data-v="${ph}" ${cur?'aria-current="step"':''} ${dis?'disabled':''}>${n}</button>`}).join('');
+ const mn=['מים','קרקע וצמחייה','משאבים וחומרים','חברה וקהילה'];
+ $('meters').innerHTML=(live?`<div class="meter"><b>שביעות רצון</b><div class="bar"><i style="width:${S.sat}%;background:${S.sat<40?'#d9483b':'#2e9b5f'}"></i></div></div>`:'')+
+  `<div class="meter"><b>ציון קיימות</b><div class="bar mk"><i style="width:${Math.min(100,ev.tot.pct/(10/6)*100)}%;background:#18242b"></i></div></div>`+ev.sub.map((s,k)=>`<div class="meter"><span>${mn[k]}</span><div class="bar mk"><i style="width:${Math.min(100,s.pct/(10/6)*100)}%"></i></div></div>`).join('')+`<span class="mlink">לפירוט העקרונות ←</span>`;
+ const ck=$('clock');ck.style.display=S.phase===4?'flex':'none';
+ if(S.phase===4){const mo=Math.floor(Math.max(0,S.t))%12,y=Math.floor(S.t/12)+1;ck.innerHTML=`<b>שנה ${Math.min(10,y)} · ${MONTHS[mo]}</b>`+[[0,'⏸','השהיה'],[1,'▶','מהירות רגילה'],[4,'⏩','מהיר']].map(([v,t,l])=>`<button class="vb ${S.speed===v?'on':''}" data-sp="${v}" aria-label="${l}">${t}</button>`).join('')}
+ syncPeds(m);
+ if(full){const h=renderPanel(ev);if(h!==lastPanel){lastPanel=h;panel.innerHTML=h}}
+}
+$('clock').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');if(b){S.speed=+b.dataset.sp;ui(false)}});
+$('meters').addEventListener('click',()=>openReport());
+const card=(a,v,on,n,c,d,dis,unit)=>`<button class="card ${on?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${!!on}" ${dis?'disabled':''}><b>${n}</b>${d?`<small>${d}</small>`:''}<span class="cost">${c?fmt(c)+' אלף ₪'+(unit||''):'ללא עלות'}</span></button>`;
+function checks(ev){const m=ev.m,T=TP();let h='';
+ if(S.vision.length)h+=`<h3>יעדי החזון</h3><ul class="checks">${S.vision.map(id=>{const v=VISION.find(q=>q.id===id);return `<li class="${v.ok(m,S)?'ok':''}">${v.n}</li>`}).join('')}</ul>`;
+ if(S.hires.comm)h+=`<h3>התושבים ביקשו</h3><ul class="checks">${T.wishes.map(w=>`<li class="${w.ok(m,S)?'ok':''}">${w.n}</li>`).join('')}</ul>`;
+ return h}
+function toolsUI(){const t=TL[S.tool],T=TP();
+ const btn=t=>{const dis=t.req&&!S.hires[t.req];return `<button class="tool ${S.tool===t.id?'on':''}" data-a="tool" data-v="${t.id}" ${dis?'disabled':''}><i style="background:${t.col}"></i>${t.n}<span class="tag">${t.c||''}</span></button>`};
+ const kind=t.L==='g'?'משטח: מחליף את הקרקע. פריטים שעומדים עליו נשארים אם הם מתאימים.':t.L==='o'?`פריט${t.sz>1?` בגודל ${t.sz}×${t.sz}`:''}. ${t.onTxt}`:'';
+ return `<div class="tooltop">${btn(TL.look)}${btn(TL.dozer)}</div><div class="chips">${CATS.map(([id,n])=>`<button class="chip ${S.cat===id?'on':''}" data-a="cat" data-v="${id}">${n}</button>`).join('')}</div>
+ <div class="tools">${TOOLS.filter(x=>x.cat===S.cat).map(btn).join('')}</div>
+ <div class="tip"><b>${t.n}</b> · ${t.d}${kind?`<br><span class="tag">${kind}</span>`:''}${t.req&&!S.hires[t.req]?' (דורש גיוס בשלב 1)':''}</div>`}
+const repairCost=()=>S.g.reduce((s,c,i)=>s+(c.dm?(isAnchor(c,i)&&!TREES.has(c.o)?Math.round(TL[c.o].c/2):0)+(HARDG.has(c.i)?Math.round(TL[c.i].c/2):0)+1:0),0);
+const pchips=ids=>ids.map(id=>`<button class="chip pchip" data-a="pinfo" data-v="${id}">${id} ${PN[id]}</button>`).join('');
+function renderPanel(ev){
+ const ph=S.phase,T=TP();let h='';
+ if(ph===1){
+  h=`<h2>1. הכנות וטרום-תכנון</h2><p>בחרו אתר. ${fmt(B0)} אלף ₪ לתכנון ולבנייה. אחר כך העירייה מעבירה מענק שנתי לפי ציון הקיימות של הפארק.</p>
+  <div class="grid2 tpl">${TPL.map(t=>`<button class="card ${S.tpl===t.id?'on':''}" data-a="tpl" data-v="${t.id}"><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>
+  <h3>הצוות</h3><div class="grid2">${TEAM.map(t=>card('hire',t.id,S.hires[t.id],t.n,t.c,t.d)).join('')}</div>
+  <h3>חזון: בחרו 3 יעדים</h3><div class="chips">${VISION.map(v=>`<button class="chip ${S.vision.includes(v.id)?'on':''}" data-a="vis" data-v="${v.id}" aria-pressed="${S.vision.includes(v.id)}">${v.n}</button>`).join('')}</div>
+  ${S.hires.eco?`<div class="tip">האקולוגית מצאה: ${T.rare}.</div>`:''}${S.hires.hydro?`<div class="tip">ההידרולוג סימן את פשט ההצפה${T.id==='square'?' וגילה נחל קבור מתחת לאספלט':''}.</div>`:''}
+  ${checks(ev)}
+  <div class="next"><button class="btn" data-a="sample">תכנון לדוגמה</button><button class="btn go" data-a="next">לתכנון ←</button></div>`;
+ }else if(ph===2){
+  h=`<h2>2. עיצוב ותכנון</h2><p>בחרו כלי וציירו על המגרש. משטחים (שבילים, צמחייה) הם הקרקע; פריטים (עצים, ספסלים, מתקנים) עומדים עליה.</p>${toolsUI()}
+  <h3>${T.her}</h3><div class="grid2">${[['keep','להשאיר כמו שהוא',0],['reuse',T.reuse,80],['demolish','להרוס ולפנות',10]].map(o=>card('her',o[0],S.her===o[0],o[1],o[2])).join('')}</div>
+  <h3>חומרים</h3><div class="grid2">${MATS.map(o=>card('mat',o.id,S.mats[o.id],o.n,o.c)).join('')}</div>
+  ${checks(ev)}
+  <div class="next"><button class="btn" data-a="undo" ${undo.length?'':'disabled'}>ביטול</button><button class="btn go" data-a="next">לביצוע ←</button></div>`;
+ }else if(ph===3){
+  const e=EVENTS.find(e=>S.ev[e.k]===undefined),done=EVENTS.filter(e=>S.ev[e.k]!==undefined).length;
+  h=`<h2>3. ביצוע</h2><p>הדחפורים בשטח. החלטה ${Math.min(done+1,EVENTS.length)} מתוך ${EVENTS.length}.</p>`;
+  if(e)h+=`<div class="ev"><span class="tag">עיקרון ${e.p}</span><h3>${e.t}</h3><p>${e.d}</p><div class="opts">${e.o.map(([n,c],k)=>card('ev',e.k+':'+k,false,n,c)).join('')}</div></div>`;
+  else h+=`<div class="tip">הבנייה הסתיימה. הפארק מוכן לפתיחה.</div>`;
+  if(done)h+=`<h3>ההחלטות שלך</h3><ul class="checks">${EVENTS.filter(e=>S.ev[e.k]!==undefined).map(e=>`<li class="ok">${e.t}: ${e.o[S.ev[e.k]][0]} <button class="chip" style="min-height:30px;padding:2px 10px" data-a="unev" data-v="${e.k}">שינוי</button></li>`).join('')}</ul>`;
+  h+=`<div class="next"><button class="btn go" data-a="open" ${e?'disabled':''}>פתיחת הפארק לקהל ←</button></div>`;
+ }else if(ph===4){
+  const n=Object.keys(S.issues).length;
+  h=`<div class="tabs" role="tablist">${[['build','בנייה'],['res','תושבים'+(n?`<em>${n}</em>`:'')],['mgmt','ניהול']].map(([id,l])=>`<button class="tab" role="tab" aria-selected="${S.tab===id}" data-a="tab" data-v="${id}">${l}</button>`).join('')}</div>`;
+  if(S.tab==='build')h+=`<p>הפארק פתוח והזמן רץ. אפשר להמשיך לבנות מהתקציב השוטף. הסרה מחזירה 30%.</p>${toolsUI()}`;
+  else if(S.tab==='res'){
+   h+=`<p>כ־${fmt(S.vis)} ביקורים בשבוע. שתי תלונות פתוחות או יותר מורידות את עיקרון 1.3.2, ולכן גם את המענק.</p>`;
+   const act=ISS.filter(x=>S.issues[x.id]!==undefined);
+   h+=act.length?`<ul class="iss">${act.map(x=>`<li class="${x.k}"><b>${x.k==='req'?'בקשה: ':'תלונה: '}${x.t}</b><span class="lbl">פתרונות אפשריים</span><ul class="sol">${x.sol.map(s=>`<li>${s}</li>`).join('')}</ul><span class="lbl">עקרונות שישתפרו</span><div class="chips">${pchips(x.p)}</div></li>`).join('')}</ul>`:'<div class="tip">אין כרגע תלונות או בקשות פתוחות.</div>';
+   h+=`<h3>יומן הפארק</h3><ul class="log">${S.log.slice(-10).reverse().map(l=>`<li><b>${l[0]}</b> · ${l[1]}</li>`).join('')||'<li>עוד לא קרה כלום.</li>'}</ul>`}
+  else{const rc=repairCost(),p=ev.tot.pct,L=lvlOf(p);
+   h+=`<div class="tip" style="margin:0 0 12px"><b>מענק הקיימות: ${fmt(grantNow(p))} אלף ₪ לשנה</b><br>לפי ציון ${pct(p)} (${LVN[L]}): 30 בסיס, ועוד 12 על כל 10% בציון. "בר קיימא" מוסיף 30 ו"מחדש" 60.${L<3?` עוד ${pct(1-p)} עד "בר קיימא".`:''}
+   <br><br><b>העירייה מצפה להתקדמות.</b> שנה שבה הציון לא עולה מעל השיא (ועוד לא הגעתם ל"בר קיימא") מקטינה את המענק ב־20%, עד מחצית. כסף שלא נוצל מעל 150 אלף ₪ חוזר בחלקו לעירייה בסוף השנה, ועלויות התחזוקה עולות עם גיל הפארק.${S.gm<1?`<br><b>כרגע: ×${S.gm.toFixed(1)} מהמענק.</b>`:''}</div>`;
+   h+=(rc?`<div class="ev" style="margin-bottom:12px"><h3>מתקנים שבורים</h3><p>מתקנים שנפגעו או נשחקו סגורים עד לתיקון.</p><button class="btn go" data-a="repair">תיקון: ${fmt(rc)} אלף ₪</button></div>`:'')+
+   `<h3>תחזוקה שוטפת</h3><p>עלות שנתית, נגבית חודש בחודש.</p><div class="grid2">${OPS.map(o=>card('op',o.id,S.ops[o.id],o.n,o.c,'עיקרון '+o.p,false,' לשנה')).join('')}</div>
+   <h3>מצוינות</h3><p>תשלום חד-פעמי.</p><div class="grid2">${EXC.map(o=>card('ex',o.id,S.exc[o.id],o.n,o.c,(o.d?o.d+' · ':'')+'עיקרון '+o.p,S.exc[o.id])).join('')}</div>
+   ${S.her==='keep'?`<h3>${T.her}</h3><div class="grid2">${card('her','reuse',false,T.reuse,80)}</div>`:''}
+   ${S.last?`<h3>הדוח של שנה ${S.last.y}</h3><ul class="log"><li>מענק קיימות: <b>+${fmt(S.last.grant)}</b></li><li>הכנסות: <b>+${fmt(S.last.inc)}</b></li><li>מים: <b>−${fmt(S.last.water)}</b></li><li>תחזוקה: <b>−${fmt(S.last.maint+S.last.ops)}</b></li>${S.last.back?`<li>הוחזר לעירייה: <b>−${fmt(S.last.back)}</b></li>`:''}</ul>`:''}`}
+ }else{
+  h=`<h2>עשר שנים עברו</h2><p>הדו"ח מוכן.</p><div class="next"><button class="btn go" data-a="report">לדו"ח הקיימות</button></div>`;
+ }
+ return h;
+}
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act(b.dataset.a,b.dataset.v)});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;act('go',b.dataset.v)});
+let tplSure=null;
+function act(a,v){
+ if(a==='pinfo'){openInfo(v);return}
+ if(a==='tpl'){if(v===S.tpl)return;const busy=S.g.some(c=>c.i||c.o)||Object.keys(S.hires).length;if(busy&&tplSure!==v){tplSure=v;toast('לחצו שוב: מעבר אתר מאפס את התכנון');return}tplSure=null;S=fresh(v);undo=[];ctxBuild();rebuildAll()}
+ else if(a==='hire'){const on=!S.hires[v],c=TEAM.find(t=>t.id===v).c;
+  if(!on){const dep=TOOLS.filter(t=>t.req===v).map(t=>t.id);if(S.g.some(c=>dep.includes(c.i)||dep.includes(c.o))){toast('קודם הסירו את מה שהיועץ תכנן');return}S.cash+=c}
+  else if(!pay(c))return;
+  S.hires[v]=on;if(on)toast(v==='eco'?'האקולוגית מצאה: '+TP().rare:v==='hydro'?'ההידרולוג מיפה את פשט ההצפה':'הצטרף לצוות');rebuildAll()}
+ else if(a==='vis'){const k=S.vision.indexOf(v);if(k>=0)S.vision.splice(k,1);else if(S.vision.length<3)S.vision.push(v);else{toast('שלושה יעדים בלבד');return}}
+ else if(a==='tool')S.tool=v;
+ else if(a==='cat')S.cat=v;
+ else if(a==='tab')S.tab=v;
+ else if(a==='her'){const cost={keep:0,reuse:80,demolish:10},o=S.her;if(o===v)return;const back=S.phase<4?cost[o]:0;if(S.cash+back<cost[v]){toast('אין מספיק תקציב');return}S.cash+=back-cost[v];S.her=v;rebuildHer();if(S.phase>=4)logE(v==='reuse'?TP().her+': שופץ ונפתח לקהל':'המבנה נהרס')}
+ else if(a==='mat'){const on=!S.mats[v],c=MATS.find(t=>t.id===v).c;if(on){if(!pay(c))return}else S.cash+=c;S.mats[v]=on}
+ else if(a==='ev'){const[k,o]=v.split(':'),E0=EVENTS.find(e=>e.k===k),c=E0.o[+o][1],min=Math.min(...E0.o.map(q=>q[1]));if(c===min&&c>S.cash){S.cash-=c;toast('חריגה מהתקציב: העירייה תקזז')}else if(!pay(c))return;S.ev[k]=+o;if(k==='fence'&&+o===0)toast('שני עצים ותיקים נפגעו מכלים כבדים');rebuildAll()}
+ else if(a==='unev'){const e=EVENTS.find(e=>e.k===v);S.cash+=e.o[S.ev[v]][1];delete S.ev[v];rebuildAll()}
+ else if(a==='op'){S.ops[v]=!S.ops[v];if(v==='plan')S.g.forEach((c,i)=>c.i==='lawn'&&buildCell(i))}
+ else if(a==='ex'){if(S.exc[v])return;if(!pay(EXC.find(t=>t.id===v).c))return;S.exc[v]=true;if(S.phase>=4)S.acc.exc=(S.acc.exc||0)+EXC.find(t=>t.id===v).c;logE('נרכש: '+EXC.find(t=>t.id===v).n)}
+ else if(a==='repair'){const rc=repairCost();if(!pay(rc))return;S.acc.repair=(S.acc.repair||0)+rc;S.g.forEach((c,i)=>{if(c.dm){c.dm=0;buildCell(i)}});logE('המתקנים תוקנו');buildDucks()}
+ else if(a==='undo'){const p=undo.pop();if(p){S=JSON.parse(p);rebuildAll()}}
+ else if(a==='next'){S.phase++;S.max=Math.max(S.max,S.phase);rebuildAll()}
+ else if(a==='open'){S.phase=4;S.max=4;S.t=0;S.mDone=-1;S.speed=1;S.tab='build';S.tool='look';undo=[];logE('הפארק נפתח לקהל');snapYear();banner('הפארק נפתח!','מענק העירייה נקבע לפי ציון הקיימות, והעירייה מצפה לשיפור משנה לשנה. הקשיבו לתושבים והמשיכו לבנות.','good');rebuildAll()}
+ else if(a==='go'){const p=+v;if(p===5){openReport();return}if(S.phase>=4)return;S.phase=p;rebuildAll()}
+ else if(a==='report'){openReport();return}
+ else if(a==='sample'){sample();rebuildAll()}
+ ui()}
+
+// ---------- sample plan ----------
+function sample(){
+ const T=TP();S=fresh(T.id);S.phase=2;S.max=2;S.tool='look';DMG=damaged();const g=S.g,MZ=7,RES=210;batch=true;
+ const buy=c=>{if(S.cash-c<RES)return false;S.cash-=c;return true};
+ ['eco','hydro','comm'].forEach(h=>{if(buy(TEAM.find(t=>t.id===h).c))S.hires[h]=true});
+ S.vision=['water','shade','comm'];if(buy(50))S.mats.recycled=true;if(buy(80))S.her='reuse';
+ const ok=(x,z)=>x>=0&&z>=0&&x<W&&z<H;
+ const put=(x,z,t)=>{if(!ok(x,z))return false;const i=z*W+x,c=g[i],L=TL[t].L;if(L==='g'&&c.i)return false;if(L==='o'&&c.o)return false;if(S.cash-TL[t].c-4<RES)return false;return place(i,t,true)};
+ const walkT=(x,z)=>{if(!ok(x,z))return;WATER(g[z*W+x].t)?put(x,z,'bridge'):put(x,z,'path')};
+ g.forEach((c,i)=>{if((c.t==='canal'||c.t==='pipe')&&S.cash-12>=RES+330)place(i,'restore',true)});
+ for(let x=0;x<W;x++)WATER(g[MZ*W+x].t)?put(x,MZ,'bridge'):put(x,MZ,x>=12?'bike':'path');
+ [...T.houses,...T.dest].forEach(([x,z])=>{for(let k=Math.min(z,MZ);k<=Math.max(z,MZ);k++)walkT(x,k)});
+ if(!T.bus){for(const z of[9,10,11,12,5,4,3]){if(put(0,z,'busstop')){for(let k=Math.min(z,MZ);k<=Math.max(z,MZ);k++)if(k!==z)walkT(0,k);break}}}
+ const br=[];g.forEach((c,i)=>{if(c.t==='brown'&&!c.i&&!c.o)br.push(i)});br.sort((a,b)=>Math.abs(((a/W)|0)-MZ-2)-Math.abs(((b/W)|0)-MZ-2)||(a%W)-(b%W));
+ for(const i of br)if(put(i%W,(i/W)|0,'play'))break;
+ let w=0;g.forEach((c,i)=>{if(w<3&&c.fl&&!c.i&&!c.o&&D4.some(([a,b])=>{const d=nbC(i,a,b);return d&&d.t==='stream'})&&put(i%W,(i/W)|0,'wet'))w++});
+ let r=0;for(let x=1;x<W&&r<3;x+=3)if(put(x,MZ+1,'rain')||put(x,MZ-1,'rain'))r++;
+ const fr=[];g.forEach((c,i)=>{if(c.t==='fert'&&!c.i&&!c.o&&!c.tr)fr.push(i)});fr.slice(0,5).forEach((i,k)=>put(i%W,(i/W)|0,k<3?'garden':'fruit'));
+ if(!fr.length)[[2,2],[3,2]].forEach(([x,z])=>put(x,z,'garden'));
+ for(let x=0;x<W;x+=2){put(x,MZ-1,'oak');put(x+1,MZ+1,x%6?'oak':'fruit')}
+ [[3,MZ],[7,MZ],[13,MZ],[16,MZ]].forEach(([x,z])=>put(x,z,'bench'));[[5,MZ],[10,MZ],[15,MZ],[18,MZ]].forEach(([x,z])=>put(x,z,'lamp'));put(9,MZ,'tap')||put(8,MZ,'tap');
+ let k=0;for(const t of['plaza','plaza','bins','kiosk','bins','fitness','shadeS','art']){while(k<br.length&&!put(br[k]%W,(br[k]/W)|0,t))k++;k++}
+ g.forEach((c,i)=>{if(c.i==='wet'){put(i%W+1,(i/W)|0,'hide')||put(i%W-1,(i/W)|0,'sign')}});
+ for(let z=H-1;z>=2;z--){if(Math.abs(z-MZ)<=1)continue;for(let x=0;x<W;x++){const c=g[z*W+x];if(c.t==='brown'&&T.id!=='square')continue;const q=(x+z)%3;put(x,z,q===0?'oak':q===1?'shrub':'meadow')}}
+ batch=false;
+}
+
+// ---------- living park ----------
+function logE(t){const y=Math.floor(S.t/12)+1,mo=MONTHS[Math.floor(Math.max(0,S.t))%12];S.log.push([S.phase>=4?`שנה ${Math.min(10,y)}, ${mo}`:'פתיחה',t]);if(S.log.length>60)S.log.shift()}
+let bannerT;function banner(t,d,k){const b=$('banner');b.className=k||'';b.innerHTML=`<b>${t}</b>${d}`;b.style.display='block';clearTimeout(bannerT);bannerT=setTimeout(()=>b.style.display='none',5200)}
+let flooding=0,fires=[];
+function monthTick(mi){
+ const T=TP(),ev=evaluate(),m=ev.m,mo=mi%12,y=Math.floor(mi/12);
+ const summer=mo>=5&&mo<=8,winter=mo===11||mo<=2,c2={y,summer,winter,shadeNow:m.shade*(.55+.45*Math.min(1,mi/36))};
+ stage.classList.toggle('summer',summer&&!S.drought);stage.classList.toggle('winter',winter);stage.classList.toggle('heat',S.drought);
+ if(mi===14){flooding=1;stage.classList.add('storm');let hit=0;const soak=m.cnt.rain+m.cnt.wet>=6;
+  S.g.forEach((c,i)=>{if(!c.fl||c.dm)return;if((c.o&&!TREES.has(c.o)&&(HARDO.has(c.o)||!soak))||HARDG.has(c.i)){(c.o?foot(i):[i]).concat([i]).forEach(j=>{S.g[j].dm=1;buildCell(j)});hit++}});
+  const txt=hit?`${hit} מתקנים ומשטחים בפשט ההצפה נפגעו ונסגרו.`:soak?'גינות הגשם ובריכות החורף ספגו את הנגר. אפס נזק.':'המים עלו על הגדות, אבל לא היה שם מה להרוס.';
+  banner('שיטפון בזק',txt,hit?'bad':'good');logE('שיטפון: '+txt)}
+ if(mi===16){flooding=0;stage.classList.remove('storm')}
+ if(mi===42){S.drought=true;S.g.forEach((c,i)=>c.i==='lawn'&&buildCell(i));const t=m.cnt.lawn>4&&!S.ops.plan?'המדשאות מצהיבות וחשבון המים מזנק.':'הצמחייה המקומית מחזיקה מעמד.';banner('שנת בצורת',t,m.cnt.lawn>4?'bad':'good');logE('בצורת: '+t)}
+ if(mi===48){S.drought=false;S.g.forEach((c,i)=>c.i==='lawn'&&buildCell(i))}
+ if(mi===66){const risk=[];const dry=c=>c.i==='meadow'||c.o==='pine';S.g.forEach((c,i)=>{const z=(i/W)|0;if((c.i==='meadow'&&z<=1)||(c.o==='pine'&&z<=2)||(T.id==='edge'&&dry(c)&&z>=H-3))risk.push(i)});
+  if(risk.length){const burn=new Set(risk);risk.forEach(i=>D4.forEach(([a,b])=>{const d=nbC(i,a,b);if(d&&(['meadow','shrub'].includes(d.i)||d.o==='pine'))burn.add(((i/W)|0)*W+i%W+a+b*W)}));
+   const until=performance.now()+2600;burn.forEach(i=>{const c=S.g[i];if(['meadow','shrub'].includes(c.i))c.i=null;if(c.o==='pine'){c.o=null;delete c.oa}c.ash=1;fires.push({i,until});const f=ico(fx,.3,'#ff7a1a',wx(i%W),.3,wz((i/W)|0),1.4,{b:1,ns:1});f.userData.i=i;buildCell(i)});
+   const t=`השריפה כילתה ${burn.size} משבצות של צמחייה יבשה ואורנים${S.exc.emerg?'. תוכנית החירום מנעה פגיעה בבתים':''}.`;banner('שריפה!',t,'bad');logE(t);S.sat-=S.exc.emerg?5:10}
+  else if(T.id==='edge'||m.cnt.meadow){const t='שריפה ביער נעצרה ברצועה המושקית. הבתים לא היו בסכנה.';banner('שריפה נבלמה',t,'good');logE(t)}}
+ if(!S.flags.ducks&&m.cnt.wet&&mi>=2&&mo>=2&&mo<=5){S.flags.ducks=1;buildDucks();say('ברווזים בבריכה!!','good');banner('ברווזים!','זוג ברווזים קינן בבריכת החורף. התושבים מתלהבים.','good');logE('ברווזים הגיעו לבריכת החורף');S.sat+=8}
+ if(S.flags.ducks&&!S.flags.ducklings&&mi>=14&&mo===4&&m.cnt.wet){S.flags.ducklings=1;say('הברווזונים בקעו!','good');logE('ברווזונים בקעו');S.sat+=4}
+ if(mi===24)S.g.forEach((c,i)=>c.o==='fruit'&&buildCell(i));
+ if(!S.flags.fruit&&mi>=24&&mo===8&&m.cnt.fruit>=3){S.flags.fruit=1;say('קטפנו רימונים מהעצים בפארק!','good');logE('קטיף ראשון מעצי הפרי');S.sat+=4}
+ if(!S.flags.shade&&mi>=48&&m.trees>=15){S.flags.shade=1;banner('העצים גדלו','השבילים מוצלים יותר מכל שנה. מתחת לעצים חם ב־5 מעלות פחות.','good');logE('העצים התבגרו ומטילים צל מלא')}
+ if(!S.flags.cafe&&S.her==='reuse'&&mi>=3){S.flags.cafe=1;say(T.herPraise,'good');logE(T.herPraise)}
+ if(!S.flags.birds&&m.hideOk&&mi>=6){S.flags.birds=1;say('ראינו שלדג מהמסתור!','good');logE('צפרים צילמו שלדג גמדי מהמסתור');S.sat+=3}
+ if(m.cnt.amph&&mo===4){S.cash+=12;S.acc.inc+=12;say('איזה פסטיבל!','good');logE('פסטיבל אביב באמפי: 12 אלף ₪ הכנסות')}
+ ISS.forEach(x=>{const on=x.on(m,c2),open=S.issues[x.id]!==undefined;
+  if(x.k==='req'){if(!open&&!S.done[x.id]&&on){if(x.ok(m))S.done[x.id]=1;else{S.issues[x.id]=mi;say(x.t,'req');logE('בקשה: '+x.t)}}
+   else if(open&&x.ok(m)){delete S.issues[x.id];S.done[x.id]=1;say('תודה! בדיוק מה שביקשנו','good');logE('בקשה מולאה: '+x.t);S.sat+=6}}
+  else{if(on&&!open){S.issues[x.id]=mi;say(x.t,'bad');logE('תלונה: '+x.t)}else if(!on&&open){delete S.issues[x.id];if(!x.s){say('הרבה יותר טוב עכשיו','good');S.sat+=2}}}});
+ const nBad=ISS.filter(x=>x.k==='bad'&&S.issues[x.id]!==undefined).length,nReq=ISS.filter(x=>x.k==='req'&&S.issues[x.id]!==undefined).length;
+ if(mi%2===0){const act=ISS.filter(x=>S.issues[x.id]!==undefined);const praise=[m.shade>.6&&'איזה צל נעים פה',m.cnt.play&&'הילדים לא רוצים לחזור הביתה',m.rest>3&&'הילדים משחקים בנחל',m.cnt.bridge&&'איזה גשר יפה',m.cnt.garden&&'העגבניות בגינה הבשילו',m.cnt.fount&&summer&&'המתזים הצילו לנו את הקיץ',m.cnt.flowers&&'איזה פרחים!',m.cnt.dog&&'הכלב שלי מאושר',m.cnt.fitness&&'אני מתאמנת כאן כל בוקר',m.cnt.shrub>=4&&'ריח של מרווה בכל הפארק',S.flags.ducks&&m.cnt.wet&&'באנו לראות את הברווזים',m.cnt.kiosk&&'הקפה בקיוסק לא רע בכלל',m.cnt.cart&&'הקפה מהעגלה מעולה',m.cnt.picnic&&'שולחנות הפיקניק תמיד מלאים בשבת',m.cnt.art&&'הפסל הזה מדהים'].filter(Boolean);
+  if(act.length&&Math.random()<.6){const x=act[(Math.random()*act.length)|0];say(x.t,x.k)}else if(praise.length)say(praise[(Math.random()*praise.length)|0],'good')}
+ const target=Math.max(0,Math.min(100,30+24*c2.shadeNow+2.2*Math.min(m.uses,12)+10*m.conn+Math.min(8,m.benchWalk)+14*m.greenF+(S.flags.ducks&&m.cnt.wet?6:0)+(m.rf>=.5?4:0)+Math.min(8,3*(m.cnt.tap+m.cnt.fount+m.cnt.kiosk+m.cnt.cart))+Math.min(6,1.5*m.cnt.picnic)+(m.cnt.busstop?3:0)+(S.her==='reuse'?4:0)-7*nBad-2.5*nReq));
+ S.sat=Math.max(0,Math.min(100,S.sat+(target-S.sat)*.2));
+ const attr=Math.min(1,m.cnt.busstop)*2+m.cnt.cart*.5+m.cnt.picnic*.3+m.cnt.play*2+m.cnt.amph*2+m.cnt.kiosk+m.cnt.fount*1.5+m.cnt.garden*.5+m.cnt.dog*.3+m.cnt.fitness+(S.her==='reuse'?3:0)+(S.flags.ducks&&m.cnt.wet?2:0)+m.rest*.2;
+ S.vis=Math.round((150+28*m.walkN+110*Math.min(attr,20))*(.25+S.sat/100)*T.k*(summer?.85:winter?.7:1)/10)*10;
+ const C=m.cnt;
+ const inc=Math.min(2,C.kiosk)*S.vis*.0025+Math.min(3,C.cart)*S.vis*.0008+(S.her==='reuse'?S.vis*.002:0)+C.park*.5;
+ const water=(C.lawn*.18+C.flowers*.18+C.fruit*.06+C.fount*.35)*(summer?2:1)*(S.drought?1.6:1)*(S.exc.sensors?.8:1);
+ const items=S.g.reduce((a,c,i)=>a+(c.i?1:0)+(isAnchor(c,i)?1:0),0),maint=items*.02*(1+.15*y)*(S.ops.durable?.8:1),ops=OPS.reduce((a,o)=>a+(S.ops[o.id]?o.c/12:0),0);
+ const grant=grantOf(ev.tot.pct)*S.gm/12;S.gTot+=grant;
+ S.cash+=grant+inc-water-maint-ops;Object.entries({grant,inc,water,maint,ops}).forEach(([k,v])=>S.acc[k]+=v);
+ if(mo===11){const A=S.acc,p=ev.tot.pct,L=lvlOf(p),improved=S.best===null||p>S.best+.015;
+  if(improved||L>=3)S.stag=0;else S.stag++;S.best=Math.max(S.best??0,p);const gm0=S.gm;S.gm=Math.max(.5,1-.2*S.stag);
+  const back=S.cash>150?Math.round((S.cash-150)*.4):0;S.cash-=back;
+  const objs=[];S.g.forEach((c,i)=>{if(isAnchor(c,i)&&!TREES.has(c.o)&&!c.dm)objs.push(i)});let worn=0;const wn=Math.round(objs.length*(S.ops.durable?.03:.09));
+  for(let k=0;k<wn&&objs.length;k++){const i=objs.splice((Math.random()*objs.length)|0,1)[0];foot(i).forEach(j=>{S.g[j].dm=1;buildCell(j)});worn++}
+  S.last={y:y+1,...A,back};S.acc={grant:0,inc:0,water:0,maint:0,ops:0,repair:0,exc:0};
+  logE(`סוף שנה: מענק ${fmt(A.grant)} אלף ₪${back?`, הוחזרו ${fmt(back)}`:''}${S.gm<1?`, מקדם מענק ×${S.gm.toFixed(1)}`:''}`);
+  const Y={y:y+1,A,back,gm0,worn,ev,ys:S.ys,cashNow:S.cash};snapYear(ev);
+  if(mi<119){S.spd=S.speed||1;S.speed=0;S.yPause=true;ui(false);setTimeout(()=>openYear(Y),250)}}
+ if(mi>=119){S.over=true;S.phase=5;S.max=5;S.speed=0;logE('עשר שנים');stage.className='stage';ui();setTimeout(openReport,500);return}
+ ui(S.tab!=='build');
+}
+
+// ---------- year summary ----------
+function snapYear(ev){ev=ev||evaluate();S.ys={lv:Object.fromEntries(ev.rows.map(r=>[r.id,r.l])),pct:ev.tot.pct,sat:S.sat,cash:S.cash,cnt:{...ev.m.cnt},log:S.log.length,q:[]}}
+function resume(){if(S.yPause){S.yPause=false;S.speed=S.spd||1;ui(false)}}
+function openYear(Y){const ev=Y.ev,p=ev.tot.pct,ys=Y.ys||{lv:{},pct:p,sat:S.sat,cash:Y.cashNow,cnt:ev.m.cnt,log:0,q:[]},A=Y.A;
+ const sg=v=>Math.round(v)>0?'+'+fmt(v):Math.round(v)<0?'−'+fmt(-v):'0';
+ const other=ys.cash+A.grant+A.inc-A.water-A.maint-A.ops-Y.back-Y.cashNow,build=Math.max(0,other-(A.repair||0)-(A.exc||0));
+ const money=[['מענק קיימות מהעירייה',A.grant],['הכנסות: קיוסק, עגלת קפה, בית הקפה, חניה, אירועים',A.inc],['בנייה ושינויים בפארק (נטו)',-build],['תיקון מתקנים',-(A.repair||0)],['רכישות מצוינות',-(A.exc||0)],['תחזוקה שוטפת (עולה עם גיל הפארק)',-A.maint],['תוכניות ניהול',-A.ops],['מים להשקיה ולמתזים',-A.water],['הוחזר לעירייה: כסף שלא נוצל',-Y.back]].filter(r=>Math.round(r[1])!==0);
+ const logs=S.log.slice(ys.log);
+ const seen=new Set(),qs=[];[...ys.q].reverse().forEach(q=>{if(!seen.has(q.t)&&qs.length<8){seen.add(q.t);qs.push(q)}});
+ const nOpen=logs.filter(l=>/^(תלונה|בקשה):/.test(l[1])).length,solved=logs.filter(l=>/^בקשה מולאה/.test(l[1])).map(l=>l[1].replace('בקשה מולאה: ',''));
+ const openNow=ISS.filter(x=>S.issues[x.id]!==undefined);
+ const rel=ev.rows.filter(r=>r.l!==null),lost=r=>Math.max(0,6-PTS[r.l]),totLost=rel.reduce((a,r)=>a+lost(r),0);
+ const groups=[['1.','הכנות וטרום-תכנון'],['2.1.','מים'],['2.2.','קרקע וצמחייה'],['2.3.','משאבים וחומרים'],['2.4.','חברה וקהילה'],['3.','ביצוע'],['4.','תפעול ותחזוקה'],['5.','מצוינות']].map(([pre,n])=>{const rs=rel.filter(r=>r.id.startsWith(pre));return{n,lost:rs.reduce((a,r)=>a+lost(r),0),worst:rs.filter(r=>r.l<3).sort((a,b)=>a.l-b.l).slice(0,3)}}).filter(g=>g.lost>0).sort((a,b)=>b.lost-a.lost).slice(0,4);
+ const gain=r=>PTS[r.l+1]-PTS[r.l],tips=rel.filter(r=>r.l<3).sort((a,b)=>gain(b)-gain(a)||a.l-b.l).slice(0,4);
+ const up=rel.filter(r=>ys.lv[r.id]!=null&&r.l>ys.lv[r.id]),down=rel.filter(r=>ys.lv[r.id]!=null&&r.l<ys.lv[r.id]);
+ const built=TOOLS.filter(t=>t.L&&(ev.m.cnt[t.id]||0)>(ys.cnt[t.id]||0)).map(t=>`${t.n} ×${ev.m.cnt[t.id]-(ys.cnt[t.id]||0)}`);
+ const goodEv=logs.filter(l=>/ברווז|ספגו|נבלמה|קטיף|התבגרו|שלדג|פסטיבל|שופץ|תוקנו/.test(l[1])).map(l=>l[1]);
+ const good=[...up.map(r=>`<button class="lnk" data-p="${r.id}">${r.id} ${r.n}</button>: ${LVN[ys.lv[r.id]]} ← ${LVN[r.l]}`),...solved.map(t=>`מילאת בקשה: ${t}`),...goodEv,...(built.length?['בנית: '+built.join(', ')]:[])];
+ const gmTxt=Y.gm0>S.gm?`הציון לא עלה מעל השיא, ולכן המענק בשנה הבאה ×${S.gm.toFixed(1)}.`:S.gm>Y.gm0?'הציון עלה: המענק חוזר למלוא גובהו.':S.gm<1?`המענק עדיין ×${S.gm.toFixed(1)} עד שהציון יעלה מעל השיא.`:'';
+ $('sheet').innerHTML=`<p class="tag">סוף שנה ${Y.y} מתוך 10 · הזמן נעצר</p><h2 style="font-size:clamp(26px,3.6vw,36px);margin:2px 0 6px;line-height:1.1">סיכום השנה</h2>
+ <div class="tiles"><div><b>${pct(p)}</b><span>ציון קיימות (${Math.round((p-ys.pct)*100)?sg((p-ys.pct)*100)+'%':'ללא שינוי'})</span></div><div><b>${Math.round(S.sat)}</b><span>שביעות רצון (${Math.round(S.sat-ys.sat)?sg(S.sat-ys.sat):'ללא שינוי'})</span></div><div><b>${fmt(grantOf(p)*S.gm)}</b><span>מענק צפוי בשנה הבאה</span></div><div><b>${fmt(S.cash)}</b><span>אלפי ₪ בקופה (${sg(S.cash-ys.cash)})</span></div></div>
+ ${gmTxt||Y.worn?`<div class="tip" style="margin-top:10px">${gmTxt} ${Y.worn?`${Y.worn} מתקנים נשחקו השנה ומחכים לתיקון בלשונית ניהול.`:''}</div>`:''}
+ <div class="ygrid">
+ <section><h3>מה עשית טוב השנה</h3>${good.length?`<ul class="story">${good.slice(0,7).map(t=>`<li>${t}</li>`).join('')}</ul>`:'<p>השנה לא נבנה כלום ואף עיקרון לא השתפר. העירייה שמה לב.</p>'}</section>
+ <section><h3>מה התושבים אומרים</h3><p>${nOpen} פניות חדשות השנה, ${solved.length} בקשות מולאו, ${openNow.length} פתוחות עכשיו.</p><div class="qs">${qs.map(q=>`<span class="qt ${q.k}">"${q.t}"</span>`).join('')||'<span class="tag">שקט השנה.</span>'}</div></section>
+ <section><h3>על מה הלך הכסף</h3><table class="money">${money.map(([n,v])=>`<tr><td>${n}</td><td class="n ${v>0?'pos':'neg'}">${sg(v)}</td></tr>`).join('')}<tr class="tot"><td>שינוי בקופה</td><td class="n">${sg(Y.cashNow-ys.cash)}</td></tr></table><p class="tag">באלפי ₪.</p></section>
+ <section><h3>על מה יורדות רוב הנקודות</h3><p>חסרות ${fmt(totLost)} נקודות כדי שכל העקרונות יגיעו ל"בר קיימא". רובן כאן:</p>${groups.map(g=>`<div class="lg"><b>${g.n}</b><div class="cbar"><i class="l1" style="width:${g.lost/totLost*100}%;background:#e0866a"></i></div><span class="num">−${g.lost}</span></div><div class="lgw">${g.worst.map(r=>`<button class="lnk" data-p="${r.id}">${r.id} ${r.n}</button>`).join(' · ')}</div>`).join('')}</section>
+ </div>
+ <h3>מה כדאי לשפר בשנה הבאה</h3><ul class="story">${openNow.slice(0,2).map(x=>`<li><b>${x.k==='req'?'בקשה':'תלונה'}: ${x.t}</b><br>${x.sol[0]}</li>`).join('')}${tips.map(r=>`<li><button class="lnk" data-p="${r.id}"><b>${r.id} ${r.n}</b></button> <span class="tag">${LVN[r.l]} ← ${LVN[r.l+1]}: עוד ${gain(r)} נק'</span><br>${r.h}</li>`).join('')}</ul>
+ ${down.length?`<p class="tag" style="color:var(--bad)">ירדו השנה: ${down.map(r=>`${r.id} ${r.n}`).join(' · ')}</p>`:''}
+ <div class="row"><button class="btn go" data-r="cont">המשך לשנה ${Y.y+1} ▶</button><button class="btn" data-r="full">דו"ח ציון מלא</button></div>`;
+ $('modal').classList.add('show');$('sheet').scrollTop=0}
+
+// ---------- report & principle info ----------
+function openReport(){const ev=evaluate(),t=ev.tot,L=lvlOf(t.pct),T=TP();
+ const bar=s=>{const l=lvlOf(s.pct),w=Math.min(100,s.pct/(10/6)*100);return `<div class="cbar"><i class="l${l}" style="width:${w}%"></i><s style="inset-inline-start:10%"></s><s style="inset-inline-start:20%"></s><s style="inset-inline-start:60%"></s></div>`};
+ const best=[...ev.rows].filter(r=>r.l!==null&&r.l<3).sort((a,b)=>a.l-b.l).slice(0,3);
+ const key=S.log.filter(l=>/שיטפון|בצורת|שריפה|ברווז|הוחזרו|מקדם|מולאה|התבגרו/.test(l[1])).slice(-8);
+ $('sheet').innerHTML=`<div class="hero"><div class="big">${pct(t.pct)}</div><div><span class="lvl l${L}">${LVN[L]}</span><h2 style="font-size:clamp(24px,3.4vw,34px);margin:8px 0 4px;line-height:1.1">${T.n}: ${S.over?['עוד רחוק מקיימות','צעד ראשון בכיוון הנכון','שיפור ניכר, יש על מה לבנות','בר קיימא, אפס השפעה שלילית','מחדש: הסביבה טובה יותר בזכותו'][L]:'מצב הציון כרגע'}</h2>
+ <p style="margin:0;color:var(--mute)">${fmt(t.pts)} נקודות מתוך ${fmt(t.n*10)} אפשריות, ב־${t.n} עקרונות רלוונטיים. 100% = כל העקרונות ברמת "בר קיימא". לחצו על עיקרון להסבר.</p></div></div>
+ ${S.over?`<div class="tiles"><div><b>${Math.round(S.sat)}</b><span>שביעות רצון התושבים</span></div><div><b>${fmt(S.gTot)}</b><span>אלפי ₪ מענקי קיימות</span></div><div><b>${fmt(S.vis)}</b><span>ביקורים בשבוע</span></div><div><b>${fmt(S.cash)}</b><span>אלפי ₪ בקופה</span></div></div>`:''}
+ <h3>לפי פרקים</h3>${ev.ch.map((s,k)=>`<div class="chap"><span>${k+1}. ${CH[k]}</span>${bar(s)}<span class="num">${pct(s.pct)}</span></div>`).join('')}
+ <div class="legend"><span>קווים: משופר · שיפור ניכר · בר קיימא</span><span>סוף הפס = מחדש</span></div>
+ ${key.length?`<h3>עשר שנים בפארק</h3><ul class="story">${key.map(l=>`<li><b>${l[0]}:</b> ${l[1]}</li>`).join('')}</ul>`:''}
+ ${best.length?`<h3>שלושה צעדים ${S.over?'לסיבוב הבא':'לשיפור'}</h3><ul class="story">${best.map(r=>`<li><b>${r.id} ${r.n}:</b> ${r.h}</li>`).join('')}</ul>`:''}
+ <h3>כל העקרונות</h3>${ev.ch.map((s,k)=>`<p style="margin:14px 0 0;font-weight:700">${k+1}. ${CH[k]}</p><div class="plist">${s.rs.map(r=>`<button class="pr" data-p="${r.id}"><code>${r.id}</code><span>${r.n}</span>${r.l===null?'<span class="lvl l0">לא רלוונטי</span>':`<span class="lvl l${r.l}">${LVN[r.l]}</span>`}${r.l!==null&&r.l<3?`<em>${r.h}</em>`:''}</button>`).join('')}</div>`).join('')}
+ <p class="tag" style="margin-top:16px">הניקוד לפי כלי המדידה: משופר 1, שיפור ניכר 2, בר קיימא 6, מחדש 10. הדירוג בכל עיקרון נגזר אוטומטית מהפארק, בפישוט של המשחק.</p>
+ <div class="row">${S.over||S.phase<4?'<button class="btn go" data-r="new">משחק חדש</button>':''}<button class="btn" data-r="copy">העתקת סיכום</button><button class="btn ${S.over||S.phase<4?'':'go'}" data-r="close">${S.over?'סגירה':'חזרה למשחק'}</button></div>`;
+ $('modal').classList.add('show');
+}
+function openInfo(id){const ev=EV||evaluate(),r=ev.rows.find(r=>r.id===id);if(!r)return;const D=DESC[id]||['',[]];
+ const iss=ISS.filter(x=>x.p.includes(id));
+ $('isheet').innerHTML=`<p class="tag">עיקרון ${id} · ${CH[+id[0]-1]}</p><h2 style="margin:2px 0 8px;font-size:26px;line-height:1.15">${r.n}</h2>${r.l===null?'<span class="lvl l0">לא רלוונטי באתר הזה</span>':`<span class="lvl l${r.l}">כרגע: ${LVN[r.l]}</span>`}
+ <h3>מה העיקרון דורש</h3><p>${D[0]}</p>
+ ${D[1].some(t=>t&&t!=='NA')?`<h3>רמות ההישג בכלי המדידה</h3><ol class="ladder">${D[1].map((t,k)=>`<li class="${r.l!==null&&r.l>k?'on':''}"><b>${LVN[k+1]}</b> <span class="tag">${PTS[k+1]} נק'</span>${t&&t!=='NA'?`<br>${t}`:''}</li>`).join('')}</ol>`:''}
+ <h3>איך משתפרים במשחק</h3><p>${r.h}</p>
+ ${iss.length?`<h3>קשור לפניות התושבים</h3><ul class="story">${iss.map(x=>`<li>${x.k==='req'?'בקשה':'תלונה'}: ${x.t}</li>`).join('')}</ul>`:''}
+ <div class="row"><button class="btn go" data-i="close">סגירה</button></div>`;
+ $('info').classList.add('show');$('isheet').scrollTop=0}
+$('info').addEventListener('click',e=>{if(e.target.id==='info'||e.target.closest('[data-i=close]'))$('info').classList.remove('show')});
+$('sheet').addEventListener('click',async e=>{const pb=e.target.closest('[data-p]');if(pb){openInfo(pb.dataset.p);return}
+ const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;
+ if(r==='close'||r==='cont'){$('modal').classList.remove('show');resume()}
+ if(r==='full'){openReport();return}
+ if(r==='new'){if(b.dataset.sure||(!S.over&&S.phase<4)){$('modal').classList.remove('show');S=fresh(S.tpl);undo=[];ctxBuild();rebuildAll();ui()}else{b.dataset.sure=1;b.textContent='בטוח? לחצו שוב'}}
+ if(r==='copy'){const ev=evaluate();const txt=`בונים נוף · ${TP().n} – ציון קיימות ${pct(ev.tot.pct)} (${LVN[lvlOf(ev.tot.pct)]})\nשביעות רצון ${Math.round(S.sat)} · מענקי קיימות ${fmt(S.gTot)} אלף ₪\n`+ev.ch.map((s,k)=>`${k+1}. ${CH[k]}: ${pct(s.pct)}`).join('\n')+'\n\n'+ev.rows.map(r=>`${r.id} ${r.n}: ${r.l===null?'לא רלוונטי':LVN[r.l]}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);b.textContent='הועתק'}catch(_){b.textContent='ההעתקה נחסמה'}}});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'){$('modal').classList.remove('show');resume()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('info').classList.contains('show'))$('info').classList.remove('show');else if($('modal').classList.contains('show')){$('modal').classList.remove('show');resume()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'&&S.phase===2){e.preventDefault();act('undo')}});
+
+// ---------- loop ----------
+let lastT=performance.now();
+function frame(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ ang+=(angT-ang)*Math.min(1,dt*8);placeCam();
+ if(S.phase===4&&S.speed&&!$('modal').classList.contains('show')){S.t+=dt*S.speed/1.4;const mi=Math.floor(S.t);if(mi>S.mDone){S.mDone=mi;monthTick(mi)}}
+ if(flooding){if(!floodG.children.length)S.g.forEach((c,i)=>{if(c.fl||['canal','stream'].includes(c.t)){const me=new THREE.Mesh(GB,fMat);me.scale.set(1,.02,1);me.position.set(wx(i%W),.05,wz((i/W)|0));floodG.add(me)}});floodG.children.forEach(me=>me.position.y=.04+Math.sin(now/400)*.03)}else while(floodG.children.length)floodG.remove(floodG.children[0]);
+ fx.children.slice().forEach(f=>{f.scale.y=1.2+Math.sin(now/80+f.userData.i)*.5;if(!fires.some(q=>q.i===f.userData.i&&now<q.until))fx.remove(f)});
+ const yr=S.phase>=4?S.t/12:0;
+ trees.forEach(t=>{const k=t.userData.kind,tg=k==='old'?1:k==='oak'?.7+Math.min(.6,yr*.07):k==='pine'?.7+Math.min(.6,yr*.12):.7+Math.min(.5,yr*.09);t.scale.x+=(tg-t.scale.x)*Math.min(1,dt*4);t.scale.y=t.scale.z=t.scale.x});
+ cellG.forEach(g=>{if(g&&g.scale.y<1)g.scale.y=Math.min(1,g.scale.y+dt*5)});
+ movers.forEach(q=>{q.o.position[q.ax]+=q.v*dt;if(q.o.position[q.ax]>q.hi)q.o.position[q.ax]=q.lo;if(q.o.position[q.ax]<q.lo)q.o.position[q.ax]=q.hi;if(q.ax==='x')q.o.rotation.y=q.v>0?0:Math.PI});
+ duckG.children.forEach(d=>{const u=d.userData,a=now/1000*u.s+u.ph;d.position.set(u.x+Math.cos(a)*u.r,0,u.z+Math.sin(a)*u.r);d.rotation.y=-a})
+ truck.visible=S.phase===3&&S.ev.trucks!==undefined;if(truck.visible){truck.position.set(Math.sin(now/2600)*11,-.28,S.ev.trucks===0?-EZ-.75:EZ+1.25);truck.rotation.y=Math.cos(now/2600)>0?0:Math.PI}
+ peds.slice().forEach(p=>stepPed(p,dt));drawBubs(now);
+ R.render(scene,cam);requestAnimationFrame(frame)}
+
+function start(data){
+ S=data&&data.g&&data.g.length===N&&data.v===3?data:fresh('wadi');
+ window.claude?.hot?.snapshot?.(()=>S);
+ $('load').remove();resize();ctxBuild();rebuildAll();ui();requestAnimationFrame(frame);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+})();
+</script>
+</body>
+</html>
